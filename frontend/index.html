@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Direction Lab — Educational Forecast</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #1a2235;
+      --border: #26314a;
+      --text: #e6ecf5;
+      --muted: #9aa7bd;
+      --accent: #4f8cff;
+      --up: #22c55e;
+      --down: #ef4444;
+      --warn: #f59e0b;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .disclaimer-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    select:focus, button:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .status-bar strong { color: var(--text); }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .big-score {
+      font-size: 2.2rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin: 4px 0;
+    }
+
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .neutral { color: var(--text); }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-row span:first-child { color: var(--muted); }
+    .meta-row span:last-child { font-family: var(--mono); text-align: right; }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--down), var(--up));
+      transition: width 0.25s ease;
+    }
+
+    figure.chart-figure {
+      margin: 0 0 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .chart-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge.observed {
+      border-color: rgba(79, 140, 255, 0.5);
+      color: #bfdbfe;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .tests-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+
+    .tests-list li {
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .tests-list li.pass { border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+    .tests-list li.fail { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+
+    .muted-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .big-score { font-size: 1.8rem; }
+      .controls { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Crypto Direction Lab</h1>
+      <p class="subtitle">Educational, deterministic logistic regression using public Kraken OHLC candles. No keys, no accounts, no trading.</p>
+    </header>
+
+    <div class="disclaimer-banner" role="note">
+      <strong>Educational disclaimer:</strong> This app outputs an <em>uncalibrated model score</em> (UP vs. DOWN direction only), not a calibrated probability, not a future price path, and not a buy/sell signal. Past holdout accuracy does not guarantee future results.
+    </div>
+
+    <section class="controls" aria-label="Forecast controls">
+      <div class="control-group">
+        <label for="pairSelect">Market Pair</label>
+        <select id="pairSelect">
+          <option value="BTCUSD">BTC/USD</option>
+          <option value="ETHUSD">ETH/USD</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="horizonSelect">Forecast Horizon</label>
+        <select id="horizonSelect">
+          <option value="1h">1 Hour (interval=60, h=1)</option>
+          <option value="7d">7 Days (interval=1440, h=7)</option>
+        </select>
+      </div>
+
+      <button id="refreshBtn" class="primary" type="button">Refresh &amp; Run Model</button>
+      <button id="selfTestBtn" type="button">Run Self-Tests</button>
+    </section>
+
+    <div class="status-bar" aria-live="polite" id="statusBar">
+      <span>Source: <strong id="metaSource">—</strong></span>
+      <span>Last Closed Candle End: <strong id="metaCandleEnd">—</strong></span>
+      <span>Fetched At: <strong id="metaFetched">—</strong></span>
+      <span>Candles: <strong id="metaCount">—</strong></span>
+      <span>Freshness: <strong id="metaFreshness">—</strong></span>
+    </div>
+
+    <div id="errorBox" class="error-box" role="alert"></div>
+
+    <figure class="chart-figure" aria-labelledby="chartTitle">
+      <div class="chart-header">
+        <h2 id="chartTitle">Historical Closing Prices (Observed Only)</h2>
+        <div class="chart-badges">
+          <span class="badge observed">Observed Closed Candles</span>
+          <span class="badge" id="chartPair">Pair: —</span>
+          <span class="badge" id="chartSource">Source: —</span>
+          <span class="badge" id="chartRange">Range: —</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="priceChart" role="img" aria-label="Historical closing-price line chart of observed Kraken candles"></canvas>
+      </div>
+      <figcaption id="chartCaption">
+        No future price path is plotted. Direction forecast scores appear in the separate card below.
+      </figcaption>
+    </figure>
+
+    <section class="grid" aria-label="Model output">
+      <div class="card">
+        <h2>Separate Direction Forecast (Uncalibrated)</h2>
+        <div id="scoreDisplay" class="big-score neutral">—</div>
+        <div id="directionLabel" class="muted-note">Waiting for validated data…</div>
+        <div class="bar-track" aria-hidden="true">
+          <div id="scoreBar" class="bar-fill" style="width: 50%"></div>
+        </div>
+        <div class="meta-row">
+          <span>Reference close price</span>
+          <span id="refPrice">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Horizon target</span>
+          <span id="targetHorizon">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Training rows (full refit)</span>
+          <span id="fullTrainN">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chronological Holdout Evaluation</h2>
+        <div class="meta-row">
+          <span>Holdout dates</span>
+          <span id="evalDates">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Test sample size (N)</span>
+          <span id="evalN">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Sampling mode</span>
+          <span id="evalSampling">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Direction accuracy</span>
+          <span id="evalAcc">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Brier score (lower = better)</span>
+          <span id="evalBrier">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Majority baseline (train-only)</span>
+          <span id="evalBaseline">—</span>
+        </div>
+        <div class="meta-row">
+          <span>Embargo gap (candles)</span>
+          <span id="evalEmbargo">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Deterministic Self-Tests (Leakage, Alignment, Spacing, Validation)</h2>
+      <p class="muted-note">Runs in-browser against synthetic fixtures to verify exact time spacing, 1h/7d target alignment, embargo resolution, zero train/test leakage, and fail-closed validation.</p>
+      <ul id="selfTestResults" class="tests-list" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STALE_LIMITS_SECONDS = {
+        "1h": 3 * 3600,
+        "7d": 3 * 86400,
+      };
+
+      const HORIZON_STEPS = {
+        "1h": 1,
+        "7d": 7,
+      };
+
+      const LOOKBACK_WINDOW = 20;
+      const MIN_RESOLVED_SAMPLES = 90;
+
+      function sigmoid(z) {
+        if (z > 35) return 1;
+        if (z < -35) return 0;
+        return 1 / (1 + Math.exp(-z));
+      }
+
+      function mean(arr) {
+        let s = 0;
+        for (let i = 0; i < arr.length; i++) s += arr[i];
+        return arr.length ? s / arr.length : 0;
+      }
+
+      function stddev(arr, mu) {
+        if (arr.length < 2) return 1;
+        let s = 0;
+        for (let i = 0; i < arr.length; i++) {
+          const d = arr[i] - mu;
+          s += d * d;
+        }
+        const v = Math.sqrt(s / arr.length);
+        return v > 1e-12 ? v : 1;
+      }
+
+      function fmtPct(x) {
+        return Number.isFinite(x) ? (x * 100).toFixed(2) + "%" : "—";
+      }
+
+      function fmtNum(x, digits = 4) {
+        return Number.isFinite(x) ? x.toFixed(digits) : "—";
+      }
+
+      function fmtDateShort(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? "—" : d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+      }
+
+      function fmtPrice(p) {
+        return Number.isFinite(p)
+          ? "$" + p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          : "—";
+      }
+
+      // Fail-closed frontend validation: rejects duplicates, gaps, invalid OHLC
+      function validateCandles(candles, intervalSeconds) {
+        if (!Number.isInteger(intervalSeconds) || intervalSeconds <= 0) {
+          throw new Error("Invalid intervalSeconds for candle validation.");
+        }
+        if (!Array.isArray(candles) || candles.length < LOOKBACK_WINDOW + 10) {
+          throw new Error("Insufficient candle history returned.");
+        }
+        for (let i = 0; i < candles.length; i++) {
+          const c = candles[i];
+          if (
+            !c ||
+            !Number.isInteger(c.time) ||
+            !Number.isFinite(c.open) || c.open <= 0 ||
+            !Number.isFinite(c.high) || c.high <= 0 ||
+            !Number.isFinite(c.low) || c.low <= 0 ||
+            !Number.isFinite(c.close) || c.close <= 0 ||
+            !Number.isFinite(c.volume) || c.volume < 0
+          ) {
+            throw new Error(`Fail-closed: Invalid OHLC candle at index ${i}.`);
+          }
+          if (c.high < Math.max(c.open, c.close) - 1e-8 || c.low > Math.min(c.open, c.close) + 1e-8 || c.high < c.low) {
+            throw new Error(`Fail-closed: OHLC range inconsistency at index ${i}.`);
+          }
+          if (i > 0) {
+            const delta = c.time - candles[i - 1].time;
+            if (delta === 0) {
+              throw new Error(`Fail-closed: Duplicate timestamp at index ${i}.`);
+            }
+            if (delta < 0) {
+              throw new Error(`Fail-closed: Non-monotonic timestamp at index ${i}.`);
+            }
+            if (delta !== intervalSeconds) {
+              throw new Error(
+                `Fail-closed: Interval gap at index ${i} (delta=${delta}s, expected=${intervalSeconds}s).`
+              );
+            }
+          }
+        }
+        return true;
+      }
+
+      // Past-only feature extraction: strictly uses candles[idx - 20 .. idx]
+      function extractFeatures(candles, idx) {
+        if (!Number.isInteger(idx) || idx < LOOKBACK_WINDOW || idx >= candles.length) {
+          return null;
+        }
+        const c = candles[idx];
+        const logRet = (a, b) => Math.log(candles[a].close / candles[b].close);
+
+        const r1 = logRet(idx, idx - 1);
+        const r3 = logRet(idx, idx - 3);
+        const r7 = logRet(idx, idx - 7);
+        const r14 = logRet(idx, idx - 14);
+
+        let sum5 = 0;
+        let sum20 = 0;
+        for (let k = idx - 4; k <= idx; k++) sum5 += candles[k].close;
+        for (let k = idx - 19; k <= idx; k++) sum20 += candles[k].close;
+        const sma5Ratio = c.close / (sum5 / 5) - 1;
+        const sma20Ratio = c.close / (sum20 / 20) - 1;
+
+        const rets10 = [];
+        for (let k = idx - 9; k <= idx; k++) {
+          rets10.push(Math.log(candles[k].close / candles[k - 1].close));
+        }
+        const vol10 = stddev(rets10, mean(rets10));
+
+        const rangeNorm = (c.high - c.low) / c.close;
+        const bodyNorm = (c.close - c.open) / c.close;
+
+        const vols = [];
+        for (let k = idx - 19; k <= idx; k++) vols.push(Math.log1p(candles[k].volume));
+        const vMu = mean(vols);
+        const vSd = stddev(vols, vMu);
+        const volZ = (Math.log1p(c.volume) - vMu) / vSd;
+
+        return [r1, r3, r7, r14, sma5Ratio, sma20Ratio, vol10, rangeNorm, bodyNorm, volZ];
+      }
+
+      function buildDataset(candles, horizonSteps) {
+        const samples = [];
+        const maxIdx = candles.length - 1 - horizonSteps;
+        for (let i = LOOKBACK_WINDOW; i <= maxIdx; i++) {
+          const x = extractFeatures(candles, i);
+          const futureClose = candles[i + horizonSteps].close;
+          const y = futureClose > candles[i].close ? 1 : 0;
+          samples.push({
+            idx: i,
+            time: candles[i].time,
+            labelTime: candles[i + horizonSteps].time,
+            x,
+            y,
+          });
+        }
+        return samples;
+      }
+
+      function fitStandardizer(X) {
+        const d = X[0].length;
+        const mu = new Array(d).fill(0);
+        const sd = new Array(d).fill(1);
+        for (let j = 0; j < d; j++) {
+          let s = 0;
+          for (let i = 0; i < X.length; i++) s += X[i][j];
+          mu[j] = s / X.length;
+          let v = 0;
+          for (let i = 0; i < X.length; i++) {
+            const diff = X[i][j] - mu[j];
+            v += diff * diff;
+          }
+          sd[j] = Math.sqrt(v / X.length) || 1;
+        }
+        return { mu, sd };
+      }
+
+      function applyStandardizer(X, scaler) {
+        return X.map((row) => row.map((val, j) => (val - scaler.mu[j]) / scaler.sd[j]));
+      }
+
+      function trainLogisticRegression(Xraw, y, opts = {}) {
+        const lr = opts.lr ?? 0.05;
+        const l2 = opts.l2 ?? 1.5;
+        const epochs = opts.epochs ?? 400;
+
+        const scaler = fitStandardizer(Xraw);
+        const X = applyStandardizer(Xraw, scaler);
+        const n = X.length;
+        const d = X[0].length;
+
+        const w = new Array(d).fill(0);
+        let b = 0;
+
+        for (let ep = 0; ep < epochs; ep++) {
+          const gw = new Array(d).fill(0);
+          let gb = 0;
+
+          for (let i = 0; i < n; i++) {
+            let z = b;
+            for (let j = 0; j < d; j++) z += w[j] * X[i][j];
+            const p = sigmoid(z);
+            const err = p - y[i];
+            gb += err;
+            for (let j = 0; j < d; j++) gw[j] += err * X[i][j];
+          }
+
+          b -= lr * (gb / n);
+          for (let j = 0; j < d; j++) {
+            const reg = (l2 / n) * w[j];
+            w[j] -= lr * (gw[j] / n + reg);
+          }
+        }
+
+        return { w, b, scaler };
+      }
+
+      function predictProba(model, xRaw) {
+        let z = model.b;
+        for (let j = 0; j < xRaw.length; j++) {
+          const xNorm = (xRaw[j] - model.scaler.mu[j]) / model.scaler.sd[j];
+          z += model.w[j] * xNorm;
+        }
+        return sigmoid(z);
+      }
+
+      function splitChronologicalWithEmbargo(samples, horizonSteps) {
+        const splitIdx = Math.floor(samples.length * 0.7);
+        const embargo = horizonSteps;
+        const trainEnd = splitIdx - embargo;
+
+        if (trainEnd < 30 || splitIdx >= samples.length) {
+          throw new Error("Insufficient data for chronological train/embargo/test split.");
+        }
+
+        const train = samples.slice(0, trainEnd);
+        const rawTest = samples.slice(splitIdx);
+
+        // Enforce no train/test label resolution leakage across the embargo boundary
+        const firstTestTime = rawTest[0].time;
+        for (const row of train) {
+          if (row.labelTime >= firstTestTime) {
+            throw new Error("Leakage guard triggered: training label overlaps test start.");
+          }
+        }
+
+        const test = horizonSteps > 1
+          ? rawTest.filter((_, idx) => idx % horizonSteps === 0)
+          : rawTest;
+
+        return { train, test, embargo, splitIdx, trainEnd };
+      }
+
+      function evaluateHoldout(samples, horizonSteps) {
+        if (samples.length < MIN_RESOLVED_SAMPLES) {
+          throw new Error(`Insufficient resolved samples (${samples.length}; need >= ${MIN_RESOLVED_SAMPLES}).`);
+        }
+
+        const { train, test, embargo } = splitChronologicalWithEmbargo(samples, horizonSteps);
+        if (test.length < 10) {
+          throw new Error(`Holdout test set too small after non-overlapping sampling (N=${test.length}).`);
+        }
+
+        const Xtrain = train.map((s) => s.x);
+        const yTrain = train.map((s) => s.y);
+        const model = trainLogisticRegression(Xtrain, yTrain);
+
+        const posTrain = yTrain.reduce((a, b) => a + b, 0);
+        const majorityClass = posTrain >= yTrain.length / 2 ? 1 : 0;
+
+        let correct = 0;
+        let baselineCorrect = 0;
+        let brierSum = 0;
+
+        for (const s of test) {
+          const score = predictProba(model, s.x);
+          const pred = score >= 0.5 ? 1 : 0;
+          if (pred === s.y) correct++;
+          if (majorityClass === s.y) baselineCorrect++;
+          const diff = score - s.y;
+          brierSum += diff * diff;
+        }
+
+        return {
+          trainN: train.length,
+          testN: test.length,
+          embargo,
+          sampling: horizonSteps > 1 ? "Non-overlapping 7-day windows" : "Hourly sequential",
+          startDate: new Date(test[0].time * 1000).toISOString(),
+          endDate: new Date(test[test.length - 1].time * 1000).toISOString(),
+          accuracy: correct / test.length,
+          brier: brierSum / test.length,
+          baselineAccuracy: baselineCorrect / test.length,
+          baselineClass: majorityClass === 1 ? "UP" : "DOWN",
+        };
+      }
+
+      function drawHistoricalChart(meta, candles) {
+        const canvas = document.getElementById("priceChart");
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const slice = candles.slice(-168);
+        if (slice.length < 2) return;
+
+        let minP = Infinity;
+        let maxP = -Infinity;
+        for (const c of slice) {
+          if (c.close < minP) minP = c.close;
+          if (c.close > maxP) maxP = c.close;
+        }
+        const pad = (maxP - minP) * 0.08 || 1;
+        minP -= pad;
+        maxP += pad;
+
+        const mLeft = 12;
+        const mRight = 12;
+        const mTop = 18;
+        const mBottom = 24;
+        const pw = w - mLeft - mRight;
+        const ph = h - mTop - mBottom;
+
+        // Horizontal grid lines
+        ctx.strokeStyle = "rgba(154, 167, 189, 0.14)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 3; g++) {
+          const gy = mTop + (g / 3) * ph;
+          ctx.beginPath();
+          ctx.moveTo(mLeft, gy);
+          ctx.lineTo(w - mRight, gy);
+          ctx.stroke();
+        }
+
+        // Observed closed prices only (no future projection)
+        ctx.strokeStyle = "#4f8cff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        slice.forEach((c, i) => {
+          const x = mLeft + (i / (slice.length - 1)) * pw;
+          const y = mTop + (1 - (c.close - minP) / (maxP - minP)) * ph;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        const startIso = new Date(slice[0].time * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+        const endIso = new Date((slice[slice.length - 1].time + meta.intervalSeconds) * 1000)
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " ") + " UTC";
+
+        ctx.fillStyle = "#9aa7bd";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(`High: ${fmtPrice(maxP - pad)}`, mLeft, 12);
+        ctx.fillText(`Low: ${fmtPrice(minP + pad)}`, mLeft, h - 6);
+        ctx.fillText(startIso, mLeft + 150, h - 6);
+        ctx.fillText(endIso, Math.max(mLeft + 260, w - mRight - 135), h - 6);
+
+        document.getElementById("chartPair").textContent = `Pair: ${meta.pairLabel}`;
+        document.getElementById("chartSource").textContent = `Source: ${meta.source}`;
+        document.getElementById("chartRange").textContent = `Observed: ${startIso} -> ${endIso}`;
+        canvas.setAttribute(
+          "aria-label",
+          `Observed ${meta.pairLabel} closing prices from ${startIso} to ${endIso}, source ${meta.source}. No future price path is plotted.`
+        );
+      }
+
+      function showError(msg) {
+        const box = document.getElementById("errorBox");
+        box.textContent = msg;
+        box.style.display = "block";
+      }
+
+      function clearError() {
+        const box = document.getElementById("errorBox");
+        box.style.display = "none";
+        box.textContent = "";
+      }
+
+      function resetOutputs() {
+        document.getElementById("scoreDisplay").textContent = "—";
+        document.getElementById("scoreDisplay").className = "big-score neutral";
+        document.getElementById("directionLabel").textContent = "Unavailable (fail-closed).";
+        document.getElementById("scoreBar").style.width = "50%";
+        document.getElementById("refPrice").textContent = "—";
+        document.getElementById("targetHorizon").textContent = "—";
+        document.getElementById("fullTrainN").textContent = "—";
+        document.getElementById("evalDates").textContent = "—";
+        document.getElementById("evalN").textContent = "—";
+        document.getElementById("evalSampling").textContent = "—";
+        document.getElementById("evalAcc").textContent = "—";
+        document.getElementById("evalBrier").textContent = "—";
+        document.getElementById("evalBaseline").textContent = "—";
+        document.getElementById("evalEmbargo").textContent = "—";
+      }
+
+      async function runForecast() {
+        clearError();
+        const pair = document.getElementById("pairSelect").value;
+        const horizon = document.getElementById("horizonSelect").value;
+        const refreshBtn = document.getElementById("refreshBtn");
+        refreshBtn.disabled = true;
+
+        try {
+          const resp = await fetch(`/api/market?pair=${encodeURIComponent(pair)}&horizon=${encodeURIComponent(horizon)}`);
+          const data = await resp.json();
+
+          if (!resp.ok) {
+            throw new Error(data.error || `Backend returned HTTP ${resp.status}.`);
+          }
+
+          document.getElementById("metaSource").textContent = data.source;
+          document.getElementById("metaCandleEnd").textContent = fmtDateShort(data.lastClosedCandleEnd);
+          document.getElementById("metaFetched").textContent = fmtDateShort(data.fetchedAt);
+          document.getElementById("metaCount").textContent = String(data.candleCount);
+
+          const staleLimit = STALE_LIMITS_SECONDS[horizon];
+          const isStale = data.dataAgeSeconds > staleLimit;
+          document.getElementById("metaFreshness").textContent = isStale
+            ? `STALE (${Math.round(data.dataAgeSeconds / 60)}m old)`
+            : `Fresh (${Math.round(data.dataAgeSeconds / 60)}m old)`;
+
+          if (isStale) {
+            resetOutputs();
+            throw new Error(
+              `Fail-closed: Market data is stale (${Math.round(data.dataAgeSeconds / 60)}m > ${Math.round(
+                staleLimit / 60
+              )}m limit).`
+            );
+          }
+
+          validateCandles(data.candles, data.intervalSeconds);
+
+          const hSteps = HORIZON_STEPS[horizon];
+          const samples = buildDataset(data.candles, hSteps);
+          const evalRes = evaluateHoldout(samples, hSteps);
+
+          const fullModel = trainLogisticRegression(
+            samples.map((s) => s.x),
+            samples.map((s) => s.y)
+          );
+          const latestIdx = data.candles.length - 1;
+          const latestX = extractFeatures(data.candles, latestIdx);
+          const score = predictProba(fullModel, latestX);
+
+          const isUp = score >= 0.5;
+          const scoreEl = document.getElementById("scoreDisplay");
+          scoreEl.textContent = score.toFixed(3);
+          scoreEl.className = "big-score " + (isUp ? "up" : "down");
+
+          document.getElementById("directionLabel").textContent =
+            `Uncalibrated score leans ${isUp ? "UP" : "DOWN"} (not a future price path or signal).`;
+          document.getElementById("scoreBar").style.width = `${Math.round(score * 100)}%`;
+          document.getElementById("refPrice").textContent = fmtPrice(data.lastClosedPrice);
+          document.getElementById("targetHorizon").textContent = data.horizonLabel;
+          document.getElementById("fullTrainN").textContent = String(samples.length);
+
+          document.getElementById("evalDates").textContent =
+            `${evalRes.startDate.slice(0, 10)} -> ${evalRes.endDate.slice(0, 10)}`;
+          document.getElementById("evalN").textContent = String(evalRes.testN);
+          document.getElementById("evalSampling").textContent = evalRes.sampling;
+          document.getElementById("evalAcc").textContent = fmtPct(evalRes.accuracy);
+          document.getElementById("evalBrier").textContent = fmtNum(evalRes.brier, 4);
+          document.getElementById("evalBaseline").textContent = `${fmtPct(evalRes.baselineAccuracy)} (${evalRes.baselineClass})`;
+          document.getElementById("evalEmbargo").textContent = String(evalRes.embargo);
+
+          drawHistoricalChart(data, data.candles);
+        } catch (err) {
+          resetOutputs();
+          showError(err instanceof Error ? err.message : "Unexpected error running forecast.");
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      // ---------- Deterministic Self-Tests ----------
+      function makeSyntheticCandles(count, stepSeconds = 3600) {
+        const rows = [];
+        let price = 100;
+        const start = 1700000000;
+        for (let i = 0; i < count; i++) {
+          const delta = Math.sin(i * 0.17) * 0.8 + 0.15;
+          const open = price;
+          const close = Math.max(10, price + delta);
+          const high = Math.max(open, close) + 0.5;
+          const low = Math.min(open, close) - 0.5;
+          rows.push({
+            time: start + i * stepSeconds,
+            open,
+            high,
+            low,
+            close,
+            vwap: (open + close) / 2,
+            volume: 100 + (i % 7) * 10,
+            count: 50,
+          });
+          price = close;
+        }
+        return rows;
+      }
+
+      function runSelfTests() {
+        const list = document.getElementById("selfTestResults");
+        list.innerHTML = "";
+        const results = [];
+
+        function assertTest(name, fn) {
+          try {
+            fn();
+            results.push({ name, ok: true, msg: "PASS" });
+          } catch (e) {
+            results.push({ name, ok: false, msg: "FAIL: " + e.message });
+          }
+        }
+
+        assertTest("Exact time spacing passes and gaps/duplicates fail closed", () => {
+          const ok = makeSyntheticCandles(40, 3600);
+          validateCandles(ok, 3600);
+
+          const gapped = ok.map((c) => ({ ...c }));
+          gapped[25].time += 3600;
+          let gapThrew = false;
+          try { validateCandles(gapped, 3600); } catch (_) { gapThrew = true; }
+          if (!gapThrew) throw new Error("Did not fail closed on interval gap.");
+
+          const dup = ok.map((c) => ({ ...c }));
+          dup[25].time = dup[24].time;
+          let dupThrew = false;
+          try { validateCandles(dup, 3600); } catch (_) { dupThrew = true; }
+          if (!dupThrew) throw new Error("Did not fail closed on duplicate timestamp.");
+        });
+
+        assertTest("1h (h=1) and 7d (h=7) target alignment match idx + h", () => {
+          const c1h = makeSyntheticCandles(60, 3600);
+          const ds1h = buildDataset(c1h, 1);
+          const s1 = ds1h[10];
+          if (s1.labelTime !== c1h[s1.idx + 1].time) throw new Error("1h labelTime misaligned.");
+          if (s1.y !== (c1h[s1.idx + 1].close > c1h[s1.idx].close ? 1 : 0)) {
+            throw new Error("1h label polarity misaligned.");
+          }
+
+          const c7d = makeSyntheticCandles(60, 86400);
+          const ds7d = buildDataset(c7d, 7);
+          const s7 = ds7d[10];
+          if (s7.labelTime !== c7d[s7.idx + 7].time) throw new Error("7d labelTime misaligned.");
+          if (s7.y !== (c7d[s7.idx + 7].close > c7d[s7.idx].close ? 1 : 0)) {
+            throw new Error("7d label polarity misaligned.");
+          }
+        });
+
+        assertTest("Embargo prevents train/test label overlap and 7d test is non-overlapping", () => {
+          const c = makeSyntheticCandles(260, 86400);
+          const ds = buildDataset(c, 7);
+          const { train, test, embargo } = splitChronologicalWithEmbargo(ds, 7);
+          if (embargo !== 7) throw new Error("Expected embargo of 7 candles.");
+          if (train[train.length - 1].labelTime >= test[0].time) {
+            throw new Error("Training label resolved after test[0].");
+          }
+          for (let i = 1; i < test.length; i++) {
+            if (test[i].time - test[i - 1].time < 7 * 86400) {
+              throw new Error("7-day test windows overlap.");
+            }
+          }
+        });
+
+        assertTest("No feature leakage when future candles mutate", () => {
+          const a = makeSyntheticCandles(90, 3600);
+          const b = a.map((c) => ({ ...c }));
+          for (let i = 45; i < b.length; i++) {
+            b[i].close *= 5;
+            b[i].high *= 5;
+            b[i].low *= 5;
+          }
+          const fa = extractFeatures(a, 44);
+          const fb = extractFeatures(b, 44);
+          for (let j = 0; j < fa.length; j++) {
+            if (Math.abs(fa[j] - fb[j]) > 1e-12) {
+              throw new Error(`Feature ${j} changed on future mutation.`);
+            }
+          }
+        });
+
+        assertTest("Deterministic training across repeated runs", () => {
+          const c = makeSyntheticCandles(160, 3600);
+          const ds = buildDataset(c, 1);
+          const m1 = trainLogisticRegression(ds.map((s) => s.x), ds.map((s) => s.y));
+          const m2 = trainLogisticRegression(ds.map((s) => s.x), ds.map((s) => s.y));
+          if (predictProba(m1, ds[10].x) !== predictProba(m2, ds[10].x)) {
+            throw new Error("Predictions differed across identical runs.");
+          }
+        });
+
+        for (const r of results) {
+          const li = document.createElement("li");
+          li.className = r.ok ? "pass" : "fail";
+          li.textContent = `[${r.msg}] ${r.name}`;
+          list.appendChild(li);
+        }
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", runForecast);
+      document.getElementById("pairSelect").addEventListener("change", runForecast);
+      document.getElementById("horizonSelect").addEventListener("change", runForecast);
+      document.getElementById("selfTestBtn").addEventListener("click", runSelfTests);
+
+      runSelfTests();
+      runForecast();
+    })();
+  </script>
+</body>
+</html>
