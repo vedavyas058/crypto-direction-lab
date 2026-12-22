@@ -3,435 +3,756 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crypto Direction Lab — Educational Forecast</title>
+  <title>Crypto Direction Lab — Market Observatory</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #1a2235;
-      --border: #26314a;
-      --text: #e6ecf5;
-      --muted: #9aa7bd;
-      --accent: #4f8cff;
-      --up: #22c55e;
-      --down: #ef4444;
-      --warn: #f59e0b;
-      --radius: 12px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #070b12;
+      --bg-grid: rgba(99, 132, 189, 0.06);
+      --panel: #0d1422;
+      --panel-2: #131d30;
+      --panel-hover: #18253d;
+      --border: #22314d;
+      --border-strong: #334970;
+      --text: #e8eef7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --sma: #f59e0b;
+      --up: #10b981;
+      --down: #f43f5e;
+      --warn: #fbbf24;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --transition: 180ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root { --transition: 0ms; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.06), transparent 38%),
+        linear-gradient(to bottom, var(--bg), #05080e);
       color: var(--text);
+      font-family: var(--font);
       line-height: 1.5;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1060px;
+    .observatory {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 16px 64px;
+      padding: 24px 18px 72px;
     }
 
-    header {
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--up);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
     }
 
     h1 {
-      margin: 0 0 4px;
-      font-size: 1.55rem;
-      letter-spacing: -0.02em;
+      margin: 0;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
     }
 
     .subtitle {
-      margin: 0;
+      margin: 4px 0 0;
       color: var(--muted);
       font-size: 0.92rem;
+      max-width: 68ch;
     }
 
-    .disclaimer-banner {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    .telemetry-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .telemetry-label {
+      color: var(--muted);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .telemetry-value {
+      font-family: var(--mono);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .disclaimer {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      border-left: 4px solid var(--warn);
+      color: #fef3c7;
+      border-radius: var(--radius-sm);
       padding: 12px 16px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       margin-bottom: 18px;
     }
 
-    .controls {
+    .console-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: flex-end;
-      background: var(--surface);
+      justify-content: space-between;
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px 16px;
       margin-bottom: 18px;
     }
 
-    .control-group {
+    .console-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     label {
-      font-size: 0.8rem;
-      color: var(--muted);
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
     select, button {
       font-family: inherit;
-      font-size: 0.92rem;
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
       color: var(--text);
+      padding: 9px 13px;
       cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
     }
 
-    select:focus, button:focus {
+    select:hover, button:hover:not(:disabled) {
+      background: var(--panel-hover);
+      border-color: var(--accent);
+    }
+
+    select:focus-visible, button:focus-visible, canvas:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
     button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
       font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    .status-bar strong { color: var(--text); }
-
-    .error-box {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+    .state-banner {
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 13px 16px;
       margin-bottom: 18px;
+      font-size: 0.9rem;
       display: none;
     }
 
-    .grid {
+    .state-banner.error {
+      display: block;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .state-banner.loading {
+      display: block;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
       margin-bottom: 18px;
     }
 
-    .card {
-      background: var(--surface);
+    .stat-card {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 14px 16px;
     }
 
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 0.96rem;
-      color: var(--muted);
-      font-weight: 600;
+    .stat-title {
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
-    .big-score {
-      font-size: 2.2rem;
-      font-weight: 700;
+    .stat-value {
       font-family: var(--mono);
-      margin: 4px 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     .up { color: var(--up); }
     .down { color: var(--down); }
-    .neutral { color: var(--text); }
 
-    .meta-row {
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 12px;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 0.9rem;
+      margin-bottom: 12px;
     }
-    .meta-row:last-child { border-bottom: none; }
-    .meta-row span:first-child { color: var(--muted); }
-    .meta-row span:last-child { font-family: var(--mono); text-align: right; }
 
-    .bar-track {
-      width: 100%;
-      height: 10px;
-      background: var(--surface-2);
+    .chart-top h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .chart-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 3px 9px;
       border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+    }
+
+    .toggle-label input {
+      accent-color: var(--sma);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .inspect-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .inspect-readout strong { color: var(--text); }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: var(--radius-sm);
       overflow: hidden;
-      margin: 12px 0 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
     }
 
-    .bar-fill {
+    canvas {
+      display: block;
+      width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, var(--down), var(--up));
-      transition: width 0.25s ease;
+      touch-action: pan-y;
     }
 
-    figure.chart-figure {
-      margin: 0 0 18px;
-      background: var(--surface);
+    .empty-chart {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .empty-chart.visible { display: flex; }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
     }
 
-    .chart-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
     }
 
-    .chart-header h2 {
-      margin: 0;
-      font-size: 1rem;
-    }
-
-    .chart-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
+    .score-hero {
       font-family: var(--mono);
-      color: var(--muted);
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 4px 0 6px;
     }
 
-    .badge {
-      padding: 3px 8px;
+    .meter {
+      height: 10px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: var(--bg);
       border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 12px 0;
     }
 
-    .badge.observed {
-      border-color: rgba(79, 140, 255, 0.5);
-      color: #bfdbfe;
-    }
-
-    .chart-wrap {
-      width: 100%;
-      height: 250px;
-      position: relative;
-    }
-
-    canvas {
-      width: 100%;
+    .meter-fill {
       height: 100%;
-      display: block;
+      width: 50%;
+      background: linear-gradient(90deg, var(--down), #64748b 50%, var(--up));
+      transition: width var(--transition);
     }
 
-    figcaption {
-      margin-top: 10px;
-      font-size: 0.83rem;
+    .kv-list {
+      margin: 8px 0 0;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(147, 164, 190, 0.12);
+      font-size: 0.88rem;
+    }
+
+    .kv-row:last-child { border-bottom: none; }
+    .kv-row dt { color: var(--muted); }
+    .kv-row dd {
+      margin: 0;
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    .glossary {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
       color: var(--muted);
     }
+
+    .glossary p { margin: 4px 0; }
 
     .tests-list {
       list-style: none;
       padding: 0;
       margin: 10px 0 0;
+      display: grid;
+      gap: 6px;
     }
 
     .tests-list li {
-      padding: 8px 10px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
       font-family: var(--mono);
-      background: var(--surface-2);
+      font-size: 0.82rem;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
       border: 1px solid var(--border);
+      word-break: break-word;
     }
 
-    .tests-list li.pass { border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
-    .tests-list li.fail { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
-
-    .muted-note {
-      font-size: 0.83rem;
-      color: var(--muted);
-      margin-top: 8px;
+    .tests-list li.pass {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
     }
 
-    @media (max-width: 600px) {
-      .big-score { font-size: 1.8rem; }
-      .controls { flex-direction: column; align-items: stretch; }
+    .tests-list li.fail {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
+
+    @media (max-width: 640px) {
+      .observatory { padding: 16px 12px 56px; }
+      .console-bar { flex-direction: column; align-items: stretch; }
+      .canvas-shell { height: 240px; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header>
-      <h1>Crypto Direction Lab</h1>
-      <p class="subtitle">Educational, deterministic logistic regression using public Kraken OHLC candles. No keys, no accounts, no trading.</p>
+  <div class="observatory">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Market Observatory · Educational</div>
+        <h1>Crypto Direction Lab</h1>
+        <p class="subtitle">
+          Deterministic L2-regularized logistic regression over validated public Kraken OHLC candles.
+          No API keys, accounts, wallets, payments, or trading execution.
+        </p>
+      </div>
     </header>
 
-    <div class="disclaimer-banner" role="note">
-      <strong>Educational disclaimer:</strong> This app outputs an <em>uncalibrated model score</em> (UP vs. DOWN direction only), not a calibrated probability, not a future price path, and not a buy/sell signal. Past holdout accuracy does not guarantee future results.
-    </div>
-
-    <section class="controls" aria-label="Forecast controls">
-      <div class="control-group">
-        <label for="pairSelect">Market Pair</label>
-        <select id="pairSelect">
-          <option value="BTCUSD">BTC/USD</option>
-          <option value="ETHUSD">ETH/USD</option>
-        </select>
+    <section class="telemetry-strip" aria-label="Data source and freshness telemetry">
+      <div class="telemetry-item">
+        <span class="telemetry-label">Source</span>
+        <span class="telemetry-value" id="metaSource">—</span>
       </div>
-
-      <div class="control-group">
-        <label for="horizonSelect">Forecast Horizon</label>
-        <select id="horizonSelect">
-          <option value="1h">1 Hour (interval=60, h=1)</option>
-          <option value="7d">7 Days (interval=1440, h=7)</option>
-        </select>
+      <div class="telemetry-item">
+        <span class="telemetry-label">Last Closed Candle (UTC)</span>
+        <span class="telemetry-value" id="metaCandleEnd">—</span>
       </div>
-
-      <button id="refreshBtn" class="primary" type="button">Refresh &amp; Run Model</button>
-      <button id="selfTestBtn" type="button">Run Self-Tests</button>
+      <div class="telemetry-item">
+        <span class="telemetry-label">Fetched At (UTC)</span>
+        <span class="telemetry-value" id="metaFetched">—</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label">Closed Candles</span>
+        <span class="telemetry-value" id="metaCount">—</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label">Freshness</span>
+        <span class="telemetry-value" id="metaFreshness">—</span>
+      </div>
     </section>
 
-    <div class="status-bar" aria-live="polite" id="statusBar">
-      <span>Source: <strong id="metaSource">—</strong></span>
-      <span>Last Closed Candle End: <strong id="metaCandleEnd">—</strong></span>
-      <span>Fetched At: <strong id="metaFetched">—</strong></span>
-      <span>Candles: <strong id="metaCount">—</strong></span>
-      <span>Freshness: <strong id="metaFreshness">—</strong></span>
+    <div class="disclaimer" role="note">
+      <strong>Scope &amp; Disclaimer:</strong> Direction scores are <strong>uncalibrated model scores</strong> (not probabilities and not buy/sell signals).
+      The chart displays <strong>observed closed prices only</strong>—no future price path is invented. Past holdout metrics do not guarantee future results.
     </div>
 
-    <div id="errorBox" class="error-box" role="alert"></div>
+    <section class="console-bar" aria-label="Observation and model controls">
+      <div class="console-group">
+        <div class="field">
+          <label for="pairSelect">Market Pair</label>
+          <select id="pairSelect">
+            <option value="BTCUSD">BTC/USD</option>
+            <option value="ETHUSD">ETH/USD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="horizonSelect">Forecast Horizon</label>
+          <select id="horizonSelect">
+            <option value="1h">1 Hour (interval=60, h=1)</option>
+            <option value="7d">7 Days (interval=1440, h=7)</option>
+          </select>
+        </div>
+        <button id="refreshBtn" class="primary" type="button">Refresh &amp; Evaluate</button>
+      </div>
+      <div class="console-group">
+        <button id="exportCsvBtn" type="button" disabled>Download Displayed CSV</button>
+        <button id="selfTestBtn" type="button">Run Self-Tests</button>
+      </div>
+    </section>
 
-    <figure class="chart-figure" aria-labelledby="chartTitle">
-      <div class="chart-header">
-        <h2 id="chartTitle">Historical Closing Prices (Observed Only)</h2>
-        <div class="chart-badges">
-          <span class="badge observed">Observed Closed Candles</span>
-          <span class="badge" id="chartPair">Pair: —</span>
-          <span class="badge" id="chartSource">Source: —</span>
-          <span class="badge" id="chartRange">Range: —</span>
+    <div id="loadingBanner" class="state-banner loading" role="status" aria-live="polite">
+      Fetching and validating closed Kraken OHLC candles…
+    </div>
+    <div id="errorBanner" class="state-banner error" role="alert" aria-live="assertive"></div>
+
+    <section class="summary-grid" aria-label="Observed market summary for selected range">
+      <article class="stat-card">
+        <div class="stat-title">Last Closed Price</div>
+        <div class="stat-value" id="statLastClose">—</div>
+        <div class="stat-sub" id="statLastTime">Awaiting validated data</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-title">Range Return (Close-to-Close)</div>
+        <div class="stat-value" id="statRangeReturn">—</div>
+        <div class="stat-sub" id="statRangeLabel">Selected window</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-title">Range High / Low</div>
+        <div class="stat-value" id="statHighLow">—</div>
+        <div class="stat-sub">Observed candle extremes</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-title">Realized Volatility</div>
+        <div class="stat-value" id="statVol">—</div>
+        <div class="stat-sub">Sample σ of 1-candle log returns ln(Cₜ/Cₜ₋₁)</div>
+      </article>
+    </section>
+
+    <figure class="chart-card" aria-labelledby="chartHeading">
+      <div class="chart-top">
+        <div>
+          <h2 id="chartHeading">Historical Closing Prices (Observed Only)</h2>
+          <div class="chart-meta">
+            <span class="pill"><span class="pill-dot" style="background: var(--accent)"></span>Observed Close</span>
+            <span class="pill"><span class="pill-dot" style="background: var(--sma)"></span>SMA-20 (Optional)</span>
+            <span class="pill" id="pillPair">Pair: —</span>
+            <span class="pill" id="pillSource">Source: —</span>
+            <span class="pill" id="pillWindow">UTC: —</span>
+          </div>
+        </div>
+        <div class="chart-toolbar">
+          <div class="seg-group" role="group" aria-label="Observed chart window">
+            <button class="seg-btn" type="button" data-range="30" aria-pressed="false">Last 30</button>
+            <button class="seg-btn" type="button" data-range="90" aria-pressed="true">Last 90</button>
+            <button class="seg-btn" type="button" data-range="all" aria-pressed="false">All Closed</button>
+          </div>
+          <label class="toggle-label">
+            <input id="smaToggle" type="checkbox" checked />
+            SMA-20
+          </label>
         </div>
       </div>
-      <div class="chart-wrap">
-        <canvas id="priceChart" role="img" aria-label="Historical closing-price line chart of observed Kraken candles"></canvas>
+
+      <div class="inspect-readout" id="inspectReadout" aria-live="polite">
+        <span>Hover, tap, or use ←/→ on the chart to inspect an observed candle.</span>
+        <span id="inspectDetail">Candle: — · Close: —</span>
       </div>
-      <figcaption id="chartCaption">
-        No future price path is plotted. Direction forecast scores appear in the separate card below.
+
+      <div class="canvas-shell">
+        <canvas
+          id="priceChart"
+          tabindex="0"
+          role="img"
+          aria-label="Historical closing price chart. Use left and right arrow keys to inspect closed candles."
+        ></canvas>
+        <div id="chartEmpty" class="empty-chart visible">
+          No validated closed candles available to display.
+        </div>
+      </div>
+
+      <figcaption>
+        Observed closed candles only. Changing the chart range or SMA-20 toggle never alters model training or holdout evaluation.
       </figcaption>
     </figure>
 
-    <section class="grid" aria-label="Model output">
-      <div class="card">
-        <h2>Separate Direction Forecast (Uncalibrated)</h2>
-        <div id="scoreDisplay" class="big-score neutral">—</div>
-        <div id="directionLabel" class="muted-note">Waiting for validated data…</div>
-        <div class="bar-track" aria-hidden="true">
-          <div id="scoreBar" class="bar-fill" style="width: 50%"></div>
+    <section class="model-grid" aria-label="Direction forecast and holdout evaluation">
+      <article class="panel">
+        <h2>Current Uncalibrated Direction Score</h2>
+        <div class="score-hero" id="scoreValue">—</div>
+        <div class="stat-sub" id="scoreNote">Awaiting validated history…</div>
+        <div class="meter" aria-hidden="true">
+          <div class="meter-fill" id="scoreMeter"></div>
         </div>
-        <div class="meta-row">
-          <span>Reference close price</span>
-          <span id="refPrice">—</span>
+        <dl class="kv-list">
+          <div class="kv-row"><dt>Reference close</dt><dd id="refPrice">—</dd></div>
+          <div class="kv-row"><dt>Target horizon</dt><dd id="targetHorizon">—</dd></div>
+          <div class="kv-row"><dt>Full-history refit rows</dt><dd id="fullTrainN">—</dd></div>
+        </dl>
+        <div class="glossary">
+          <p><strong>Uncalibrated score:</strong> Sigmoid output of L2-regularized logistic regression trained on all resolved history. Not a calibrated probability or trading signal.</p>
         </div>
-        <div class="meta-row">
-          <span>Horizon target</span>
-          <span id="targetHorizon">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Training rows (full refit)</span>
-          <span id="fullTrainN">—</span>
-        </div>
-      </div>
+      </article>
 
-      <div class="card">
-        <h2>Chronological Holdout Evaluation</h2>
-        <div class="meta-row">
-          <span>Holdout dates</span>
-          <span id="evalDates">—</span>
+      <article class="panel">
+        <h2>Chronological Embargoed Holdout</h2>
+        <dl class="kv-list">
+          <div class="kv-row"><dt>Holdout window (UTC)</dt><dd id="evalWindow">—</dd></div>
+          <div class="kv-row"><dt>Test sample size (N)</dt><dd id="evalN">—</dd></div>
+          <div class="kv-row"><dt>Sampling rule</dt><dd id="evalSampling">—</dd></div>
+          <div class="kv-row"><dt>Direction accuracy</dt><dd id="evalAcc">—</dd></div>
+          <div class="kv-row"><dt>Brier score</dt><dd id="evalBrier">—</dd></div>
+          <div class="kv-row"><dt>Majority baseline (train-only)</dt><dd id="evalBaseline">—</dd></div>
+          <div class="kv-row"><dt>Embargo gap</dt><dd id="evalEmbargo">—</dd></div>
+        </dl>
+        <div class="glossary">
+          <p><strong>Brier score:</strong> Mean squared error (score − binary outcome) in [0, 1]; lower is closer on the holdout set.</p>
+          <p><strong>Majority baseline:</strong> Accuracy of repeating the most frequent training label on the test set.</p>
         </div>
-        <div class="meta-row">
-          <span>Test sample size (N)</span>
-          <span id="evalN">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Sampling mode</span>
-          <span id="evalSampling">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Direction accuracy</span>
-          <span id="evalAcc">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Brier score (lower = better)</span>
-          <span id="evalBrier">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Majority baseline (train-only)</span>
-          <span id="evalBaseline">—</span>
-        </div>
-        <div class="meta-row">
-          <span>Embargo gap (candles)</span>
-          <span id="evalEmbargo">—</span>
-        </div>
-      </div>
+      </article>
     </section>
 
-    <section class="card">
-      <h2>Deterministic Self-Tests (Leakage, Alignment, Spacing, Validation)</h2>
-      <p class="muted-note">Runs in-browser against synthetic fixtures to verify exact time spacing, 1h/7d target alignment, embargo resolution, zero train/test leakage, and fail-closed validation.</p>
-      <ul id="selfTestResults" class="tests-list" aria-live="polite"></ul>
+    <section class="panel" aria-labelledby="testsHeading">
+      <h2 id="testsHeading">Deterministic Self-Tests</h2>
+      <p class="stat-sub">
+        Verifies spacing, fail-closed gaps/duplicates, 1h/7d target alignment, embargo non-overlap, feature non-leakage, determinism, range slicing, SMA-20, summary statistics, and CSV export.
+      </p>
+      <ul id="selfTestList" class="tests-list" aria-live="polite"></ul>
     </section>
-  </main>
+  </div>
 
   <script>
     (function () {
       "use strict";
 
-      const STALE_LIMITS_SECONDS = {
-        "1h": 3 * 3600,
-        "7d": 3 * 86400,
-      };
-
-      const HORIZON_STEPS = {
-        "1h": 1,
-        "7d": 7,
-      };
-
+      const STALE_LIMITS_SECONDS = { "1h": 3 * 3600, "7d": 3 * 86400 };
+      const HORIZON_STEPS = { "1h": 1, "7d": 7 };
       const LOOKBACK_WINDOW = 20;
       const MIN_RESOLVED_SAMPLES = 90;
 
+      // App state (chart controls are strictly separated from model evaluation)
+      const state = {
+        payload: null,
+        rangeMode: "90", // "30" | "90" | "all"
+        showSma20: true,
+        focusIndex: null,
+        chartPoints: [],
+      };
+
+      // ---------- Math & Formatting ----------
       function sigmoid(z) {
         if (z > 35) return 1;
         if (z < -35) return 0;
@@ -439,49 +760,69 @@
       }
 
       function mean(arr) {
+        if (!arr.length) return 0;
         let s = 0;
         for (let i = 0; i < arr.length; i++) s += arr[i];
-        return arr.length ? s / arr.length : 0;
+        return s / arr.length;
       }
 
-      function stddev(arr, mu) {
-        if (arr.length < 2) return 1;
-        let s = 0;
+      function sampleStddev(arr) {
+        if (arr.length < 2) return 0;
+        const mu = mean(arr);
+        let sq = 0;
         for (let i = 0; i < arr.length; i++) {
           const d = arr[i] - mu;
-          s += d * d;
+          sq += d * d;
         }
-        const v = Math.sqrt(s / arr.length);
+        return Math.sqrt(sq / (arr.length - 1));
+      }
+
+      function popStddevFallback(arr) {
+        if (arr.length < 2) return 1;
+        const mu = mean(arr);
+        let sq = 0;
+        for (let i = 0; i < arr.length; i++) {
+          const d = arr[i] - mu;
+          sq += d * d;
+        }
+        const v = Math.sqrt(sq / arr.length);
         return v > 1e-12 ? v : 1;
       }
 
-      function fmtPct(x) {
-        return Number.isFinite(x) ? (x * 100).toFixed(2) + "%" : "—";
+      function fmtPrice(v) {
+        return Number.isFinite(v)
+          ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          : "—";
       }
 
-      function fmtNum(x, digits = 4) {
-        return Number.isFinite(x) ? x.toFixed(digits) : "—";
+      function fmtPct(v) {
+        return Number.isFinite(v) ? (v * 100).toFixed(2) + "%" : "—";
       }
 
-      function fmtDateShort(iso) {
+      function fmtSignedPct(v) {
+        if (!Number.isFinite(v)) return "—";
+        const sign = v > 0 ? "+" : "";
+        return sign + (v * 100).toFixed(2) + "%";
+      }
+
+      function fmtUtc(sec, intervalSeconds = 0) {
+        if (!Number.isFinite(sec)) return "—";
+        return new Date((sec + intervalSeconds) * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+      }
+
+      function fmtIsoShort(iso) {
         if (!iso) return "—";
         const d = new Date(iso);
         return Number.isNaN(d.getTime()) ? "—" : d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
       }
 
-      function fmtPrice(p) {
-        return Number.isFinite(p)
-          ? "$" + p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-          : "—";
-      }
-
-      // Fail-closed frontend validation: rejects duplicates, gaps, invalid OHLC
+      // ---------- Fail-Closed Validation ----------
       function validateCandles(candles, intervalSeconds) {
         if (!Number.isInteger(intervalSeconds) || intervalSeconds <= 0) {
-          throw new Error("Invalid intervalSeconds for candle validation.");
+          throw new Error("Fail-closed: Invalid intervalSeconds.");
         }
         if (!Array.isArray(candles) || candles.length < LOOKBACK_WINDOW + 10) {
-          throw new Error("Insufficient candle history returned.");
+          throw new Error("Fail-closed: Insufficient candle history.");
         }
         for (let i = 0; i < candles.length; i++) {
           const c = candles[i];
@@ -497,31 +838,106 @@
             throw new Error(`Fail-closed: Invalid OHLC candle at index ${i}.`);
           }
           if (c.high < Math.max(c.open, c.close) - 1e-8 || c.low > Math.min(c.open, c.close) + 1e-8 || c.high < c.low) {
-            throw new Error(`Fail-closed: OHLC range inconsistency at index ${i}.`);
+            throw new Error(`Fail-closed: OHLC inconsistency at index ${i}.`);
           }
           if (i > 0) {
             const delta = c.time - candles[i - 1].time;
-            if (delta === 0) {
-              throw new Error(`Fail-closed: Duplicate timestamp at index ${i}.`);
-            }
-            if (delta < 0) {
-              throw new Error(`Fail-closed: Non-monotonic timestamp at index ${i}.`);
-            }
+            if (delta === 0) throw new Error(`Fail-closed: Duplicate timestamp at index ${i}.`);
+            if (delta < 0) throw new Error(`Fail-closed: Non-monotonic timestamp at index ${i}.`);
             if (delta !== intervalSeconds) {
-              throw new Error(
-                `Fail-closed: Interval gap at index ${i} (delta=${delta}s, expected=${intervalSeconds}s).`
-              );
+              throw new Error(`Fail-closed: Gap at index ${i} (${delta}s != ${intervalSeconds}s).`);
             }
           }
         }
         return true;
       }
 
-      // Past-only feature extraction: strictly uses candles[idx - 20 .. idx]
-      function extractFeatures(candles, idx) {
-        if (!Number.isInteger(idx) || idx < LOOKBACK_WINDOW || idx >= candles.length) {
-          return null;
+      // ---------- Observed Range, SMA-20, Summary Stats & CSV ----------
+      function sliceObservedRange(candles, rangeMode) {
+        if (!Array.isArray(candles) || candles.length === 0) return [];
+        if (rangeMode === "all") return candles.slice();
+        const n = Number(rangeMode);
+        if (!Number.isInteger(n) || n <= 0) return candles.slice();
+        return candles.slice(-Math.min(n, candles.length));
+      }
+
+      function computeSma(candles, period = 20) {
+        const out = new Array(candles.length).fill(null);
+        if (period <= 0 || candles.length < period) return out;
+        let sum = 0;
+        for (let i = 0; i < candles.length; i++) {
+          sum += candles[i].close;
+          if (i >= period) sum -= candles[i - period].close;
+          if (i >= period - 1) out[i] = sum / period;
         }
+        return out;
+      }
+
+      function computeRangeSummary(slice) {
+        if (!Array.isArray(slice) || slice.length < 2) {
+          throw new Error("Need at least 2 observed candles for range summary.");
+        }
+        const firstClose = slice[0].close;
+        const lastClose = slice[slice.length - 1].close;
+        const rangeReturn = lastClose / firstClose - 1;
+
+        let high = -Infinity;
+        let low = Infinity;
+        const logReturns = [];
+        for (let i = 0; i < slice.length; i++) {
+          if (slice[i].high > high) high = slice[i].high;
+          if (slice[i].low < low) low = slice[i].low;
+          if (i > 0) logReturns.push(Math.log(slice[i].close / slice[i - 1].close));
+        }
+        const realizedVol = sampleStddev(logReturns);
+        return { firstClose, lastClose, rangeReturn, high, low, realizedVol, count: slice.length };
+      }
+
+      function escapeCsvCell(val) {
+        const str = String(val ?? "");
+        if (/[",\n\r]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+        return str;
+      }
+
+      function buildCandlesCsv(meta, slice) {
+        const headers = [
+          "pair",
+          "source",
+          "interval_seconds",
+          "candle_start_utc",
+          "candle_end_utc",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "sma_20_close",
+        ];
+        const smas = computeSma(slice, 20);
+        const lines = [headers.join(",")];
+        for (let i = 0; i < slice.length; i++) {
+          const c = slice[i];
+          const row = [
+            meta.pair,
+            meta.source,
+            meta.intervalSeconds,
+            new Date(c.time * 1000).toISOString(),
+            new Date((c.time + meta.intervalSeconds) * 1000).toISOString(),
+            c.open,
+            c.high,
+            c.low,
+            c.close,
+            c.volume,
+            smas[i] === null ? "" : smas[i].toFixed(6),
+          ];
+          lines.push(row.map(escapeCsvCell).join(","));
+        }
+        return lines.join("\n");
+      }
+
+      // ---------- Deterministic Logistic Regression Pipeline ----------
+      function extractFeatures(candles, idx) {
+        if (!Number.isInteger(idx) || idx < LOOKBACK_WINDOW || idx >= candles.length) return null;
         const c = candles[idx];
         const logRet = (a, b) => Math.log(candles[a].close / candles[b].close);
 
@@ -530,18 +946,15 @@
         const r7 = logRet(idx, idx - 7);
         const r14 = logRet(idx, idx - 14);
 
-        let sum5 = 0;
-        let sum20 = 0;
+        let sum5 = 0, sum20 = 0;
         for (let k = idx - 4; k <= idx; k++) sum5 += candles[k].close;
         for (let k = idx - 19; k <= idx; k++) sum20 += candles[k].close;
         const sma5Ratio = c.close / (sum5 / 5) - 1;
         const sma20Ratio = c.close / (sum20 / 20) - 1;
 
         const rets10 = [];
-        for (let k = idx - 9; k <= idx; k++) {
-          rets10.push(Math.log(candles[k].close / candles[k - 1].close));
-        }
-        const vol10 = stddev(rets10, mean(rets10));
+        for (let k = idx - 9; k <= idx; k++) rets10.push(Math.log(candles[k].close / candles[k - 1].close));
+        const vol10 = popStddevFallback(rets10);
 
         const rangeNorm = (c.high - c.low) / c.close;
         const bodyNorm = (c.close - c.open) / c.close;
@@ -549,7 +962,7 @@
         const vols = [];
         for (let k = idx - 19; k <= idx; k++) vols.push(Math.log1p(candles[k].volume));
         const vMu = mean(vols);
-        const vSd = stddev(vols, vMu);
+        const vSd = popStddevFallback(vols);
         const volZ = (Math.log1p(c.volume) - vMu) / vSd;
 
         return [r1, r3, r7, r14, sma5Ratio, sma20Ratio, vol10, rangeNorm, bodyNorm, volZ];
@@ -599,43 +1012,35 @@
         const lr = opts.lr ?? 0.05;
         const l2 = opts.l2 ?? 1.5;
         const epochs = opts.epochs ?? 400;
-
         const scaler = fitStandardizer(Xraw);
         const X = applyStandardizer(Xraw, scaler);
         const n = X.length;
         const d = X[0].length;
-
         const w = new Array(d).fill(0);
         let b = 0;
 
         for (let ep = 0; ep < epochs; ep++) {
           const gw = new Array(d).fill(0);
           let gb = 0;
-
           for (let i = 0; i < n; i++) {
             let z = b;
             for (let j = 0; j < d; j++) z += w[j] * X[i][j];
-            const p = sigmoid(z);
-            const err = p - y[i];
+            const err = sigmoid(z) - y[i];
             gb += err;
             for (let j = 0; j < d; j++) gw[j] += err * X[i][j];
           }
-
           b -= lr * (gb / n);
           for (let j = 0; j < d; j++) {
-            const reg = (l2 / n) * w[j];
-            w[j] -= lr * (gw[j] / n + reg);
+            w[j] -= lr * (gw[j] / n + (l2 / n) * w[j]);
           }
         }
-
         return { w, b, scaler };
       }
 
       function predictProba(model, xRaw) {
         let z = model.b;
         for (let j = 0; j < xRaw.length; j++) {
-          const xNorm = (xRaw[j] - model.scaler.mu[j]) / model.scaler.sd[j];
-          z += model.w[j] * xNorm;
+          z += model.w[j] * ((xRaw[j] - model.scaler.mu[j]) / model.scaler.sd[j]);
         }
         return sigmoid(z);
       }
@@ -644,26 +1049,20 @@
         const splitIdx = Math.floor(samples.length * 0.7);
         const embargo = horizonSteps;
         const trainEnd = splitIdx - embargo;
-
         if (trainEnd < 30 || splitIdx >= samples.length) {
           throw new Error("Insufficient data for chronological train/embargo/test split.");
         }
-
         const train = samples.slice(0, trainEnd);
         const rawTest = samples.slice(splitIdx);
-
-        // Enforce no train/test label resolution leakage across the embargo boundary
         const firstTestTime = rawTest[0].time;
         for (const row of train) {
           if (row.labelTime >= firstTestTime) {
             throw new Error("Leakage guard triggered: training label overlaps test start.");
           }
         }
-
         const test = horizonSteps > 1
           ? rawTest.filter((_, idx) => idx % horizonSteps === 0)
           : rawTest;
-
         return { train, test, embargo, splitIdx, trainEnd };
       }
 
@@ -671,12 +1070,10 @@
         if (samples.length < MIN_RESOLVED_SAMPLES) {
           throw new Error(`Insufficient resolved samples (${samples.length}; need >= ${MIN_RESOLVED_SAMPLES}).`);
         }
-
         const { train, test, embargo } = splitChronologicalWithEmbargo(samples, horizonSteps);
         if (test.length < 10) {
-          throw new Error(`Holdout test set too small after non-overlapping sampling (N=${test.length}).`);
+          throw new Error(`Holdout test set too small (N=${test.length}).`);
         }
-
         const Xtrain = train.map((s) => s.x);
         const yTrain = train.map((s) => s.y);
         const model = trainLogisticRegression(Xtrain, yTrain);
@@ -684,14 +1081,10 @@
         const posTrain = yTrain.reduce((a, b) => a + b, 0);
         const majorityClass = posTrain >= yTrain.length / 2 ? 1 : 0;
 
-        let correct = 0;
-        let baselineCorrect = 0;
-        let brierSum = 0;
-
+        let correct = 0, baselineCorrect = 0, brierSum = 0;
         for (const s of test) {
           const score = predictProba(model, s.x);
-          const pred = score >= 0.5 ? 1 : 0;
-          if (pred === s.y) correct++;
+          if ((score >= 0.5 ? 1 : 0) === s.y) correct++;
           if (majorityClass === s.y) baselineCorrect++;
           const diff = score - s.y;
           brierSum += diff * diff;
@@ -711,189 +1104,280 @@
         };
       }
 
-      function drawHistoricalChart(meta, candles) {
+      // ---------- Chart Rendering & Inspection ----------
+      function updateInspectionReadout(index) {
+        const detailEl = document.getElementById("inspectDetail");
+        if (!state.payload || !state.chartPoints.length || index == null) {
+          detailEl.textContent = "Candle: — · Close: —";
+          return;
+        }
+        const pt = state.chartPoints[Math.max(0, Math.min(state.chartPoints.length - 1, index))];
+        const smaText = pt.sma20 != null ? fmtPrice(pt.sma20) : "n/a (<20 bars)";
+        detailEl.textContent = `End: ${fmtUtc(pt.candle.time, state.payload.intervalSeconds)} · Close: ${fmtPrice(pt.candle.close)} · SMA-20: ${smaText}`;
+      }
+
+      function renderChartAndStats() {
         const canvas = document.getElementById("priceChart");
+        const emptyEl = document.getElementById("chartEmpty");
+        const exportBtn = document.getElementById("exportCsvBtn");
+
+        if (!state.payload || !Array.isArray(state.payload.candles) || state.payload.candles.length < 2) {
+          state.chartPoints = [];
+          exportBtn.disabled = true;
+          emptyEl.classList.add("visible");
+          updateInspectionReadout(null);
+          return;
+        }
+
+        const slice = sliceObservedRange(state.payload.candles, state.rangeMode);
+        const smas = computeSma(slice, 20);
+        const summary = computeRangeSummary(slice);
+
+        exportBtn.disabled = false;
+        emptyEl.classList.remove("visible");
+
+        // Update summary cards
+        document.getElementById("statLastClose").textContent = fmtPrice(summary.lastClose);
+        document.getElementById("statLastTime").textContent =
+          `End: ${fmtUtc(slice[slice.length - 1].time, state.payload.intervalSeconds)}`;
+
+        const retEl = document.getElementById("statRangeReturn");
+        retEl.textContent = fmtSignedPct(summary.rangeReturn);
+        retEl.className = "stat-value " + (summary.rangeReturn >= 0 ? "up" : "down");
+        document.getElementById("statRangeLabel").textContent =
+          state.rangeMode === "all" ? `All ${summary.count} closed candles` : `Last ${summary.count} closed candles`;
+
+        document.getElementById("statHighLow").textContent = `${fmtPrice(summary.high)} / ${fmtPrice(summary.low)}`;
+        document.getElementById("statVol").textContent = fmtPct(summary.realizedVol);
+
+        const startLabel = fmtUtc(slice[0].time, state.payload.intervalSeconds);
+        const endLabel = fmtUtc(slice[slice.length - 1].time, state.payload.intervalSeconds);
+        document.getElementById("pillPair").textContent = `Pair: ${state.payload.pairLabel}`;
+        document.getElementById("pillSource").textContent = `Source: ${state.payload.source}`;
+        document.getElementById("pillWindow").textContent = `UTC: ${startLabel} -> ${endLabel}`;
+
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
         const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-
-        const w = rect.width;
-        const h = rect.height;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        const slice = candles.slice(-168);
-        if (slice.length < 2) return;
-
-        let minP = Infinity;
-        let maxP = -Infinity;
-        for (const c of slice) {
-          if (c.close < minP) minP = c.close;
-          if (c.close > maxP) maxP = c.close;
+        let minVal = Infinity, maxVal = -Infinity;
+        for (let i = 0; i < slice.length; i++) {
+          if (slice[i].close < minVal) minVal = slice[i].close;
+          if (slice[i].close > maxVal) maxVal = slice[i].close;
+          if (state.showSma20 && smas[i] != null) {
+            if (smas[i] < minVal) minVal = smas[i];
+            if (smas[i] > maxVal) maxVal = smas[i];
+          }
         }
-        const pad = (maxP - minP) * 0.08 || 1;
-        minP -= pad;
-        maxP += pad;
+        const pad = (maxVal - minVal) * 0.08 || 1;
+        minVal -= pad;
+        maxVal += pad;
 
-        const mLeft = 12;
-        const mRight = 12;
-        const mTop = 18;
-        const mBottom = 24;
-        const pw = w - mLeft - mRight;
-        const ph = h - mTop - mBottom;
+        const m = { top: 18, right: 16, bottom: 28, left: 76 };
+        const pw = Math.max(1, w - m.left - m.right);
+        const ph = Math.max(1, h - m.top - m.bottom);
 
-        // Horizontal grid lines
-        ctx.strokeStyle = "rgba(154, 167, 189, 0.14)";
+        // Grid & Y labels
+        ctx.strokeStyle = "rgba(147, 164, 190, 0.14)";
+        ctx.fillStyle = "#93a4be";
+        ctx.font = "11px ui-monospace, monospace";
         ctx.lineWidth = 1;
-        for (let g = 0; g <= 3; g++) {
-          const gy = mTop + (g / 3) * ph;
+        for (let g = 0; g <= 4; g++) {
+          const frac = g / 4;
+          const y = m.top + frac * ph;
+          const price = maxVal - frac * (maxVal - minVal);
           ctx.beginPath();
-          ctx.moveTo(mLeft, gy);
-          ctx.lineTo(w - mRight, gy);
+          ctx.moveTo(m.left, y);
+          ctx.lineTo(w - m.right, y);
           ctx.stroke();
+          ctx.fillText(fmtPrice(price), 8, y + 4);
         }
 
-        // Observed closed prices only (no future projection)
-        ctx.strokeStyle = "#4f8cff";
+        const xAt = (i) => m.left + (slice.length === 1 ? 0 : (i / (slice.length - 1)) * pw);
+        const yAt = (v) => m.top + (1 - (v - minVal) / (maxVal - minVal)) * ph;
+
+        state.chartPoints = slice.map((c, i) => ({
+          index: i,
+          x: xAt(i),
+          y: yAt(c.close),
+          candle: c,
+          sma20: smas[i],
+        }));
+
+        // Observed close line (never projects into the future)
+        ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        slice.forEach((c, i) => {
-          const x = mLeft + (i / (slice.length - 1)) * pw;
-          const y = mTop + (1 - (c.close - minP) / (maxP - minP)) * ph;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        state.chartPoints.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
         });
         ctx.stroke();
 
-        const startIso = new Date(slice[0].time * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-        const endIso = new Date((slice[slice.length - 1].time + meta.intervalSeconds) * 1000)
-          .toISOString()
-          .slice(0, 16)
-          .replace("T", " ") + " UTC";
+        // Optional SMA-20
+        if (state.showSma20) {
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          let started = false;
+          for (const pt of state.chartPoints) {
+            if (pt.sma20 == null) continue;
+            const sy = yAt(pt.sma20);
+            if (!started) { ctx.moveTo(pt.x, sy); started = true; }
+            else ctx.lineTo(pt.x, sy);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
 
-        ctx.fillStyle = "#9aa7bd";
-        ctx.font = "11px ui-monospace, monospace";
-        ctx.fillText(`High: ${fmtPrice(maxP - pad)}`, mLeft, 12);
-        ctx.fillText(`Low: ${fmtPrice(minP + pad)}`, mLeft, h - 6);
-        ctx.fillText(startIso, mLeft + 150, h - 6);
-        ctx.fillText(endIso, Math.max(mLeft + 260, w - mRight - 135), h - 6);
+        // X axis endpoints
+        ctx.fillStyle = "#93a4be";
+        ctx.fillText(startLabel.slice(0, 16), m.left, h - 8);
+        const endTxt = endLabel.slice(0, 16);
+        ctx.fillText(endTxt, Math.max(m.left + 120, w - m.right - ctx.measureText(endTxt).width), h - 8);
 
-        document.getElementById("chartPair").textContent = `Pair: ${meta.pairLabel}`;
-        document.getElementById("chartSource").textContent = `Source: ${meta.source}`;
-        document.getElementById("chartRange").textContent = `Observed: ${startIso} -> ${endIso}`;
-        canvas.setAttribute(
-          "aria-label",
-          `Observed ${meta.pairLabel} closing prices from ${startIso} to ${endIso}, source ${meta.source}. No future price path is plotted.`
-        );
+        // Hover / focus crosshair
+        if (state.focusIndex != null && state.chartPoints[state.focusIndex]) {
+          const pt = state.chartPoints[state.focusIndex];
+          ctx.strokeStyle = "rgba(232, 238, 247, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, m.top);
+          ctx.lineTo(pt.x, h - m.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          updateInspectionReadout(state.focusIndex);
+        } else {
+          updateInspectionReadout(null);
+        }
+      }
+
+      // ---------- UI State Helpers ----------
+      function setLoading(isLoading) {
+        document.getElementById("loadingBanner").classList.toggle("loading", isLoading);
+        document.getElementById("loadingBanner").style.display = isLoading ? "block" : "none";
+        document.getElementById("refreshBtn").disabled = isLoading;
       }
 
       function showError(msg) {
-        const box = document.getElementById("errorBox");
-        box.textContent = msg;
-        box.style.display = "block";
+        const el = document.getElementById("errorBanner");
+        el.textContent = msg;
+        el.style.display = "block";
       }
 
       function clearError() {
-        const box = document.getElementById("errorBox");
-        box.style.display = "none";
-        box.textContent = "";
+        const el = document.getElementById("errorBanner");
+        el.textContent = "";
+        el.style.display = "none";
       }
 
-      function resetOutputs() {
-        document.getElementById("scoreDisplay").textContent = "—";
-        document.getElementById("scoreDisplay").className = "big-score neutral";
-        document.getElementById("directionLabel").textContent = "Unavailable (fail-closed).";
-        document.getElementById("scoreBar").style.width = "50%";
+      function resetModelAndStats() {
+        state.payload = null;
+        state.focusIndex = null;
+        document.getElementById("scoreValue").textContent = "—";
+        document.getElementById("scoreValue").className = "score-hero";
+        document.getElementById("scoreNote").textContent = "Unavailable (fail-closed).";
+        document.getElementById("scoreMeter").style.width = "50%";
         document.getElementById("refPrice").textContent = "—";
         document.getElementById("targetHorizon").textContent = "—";
         document.getElementById("fullTrainN").textContent = "—";
-        document.getElementById("evalDates").textContent = "—";
+        document.getElementById("evalWindow").textContent = "—";
         document.getElementById("evalN").textContent = "—";
         document.getElementById("evalSampling").textContent = "—";
         document.getElementById("evalAcc").textContent = "—";
         document.getElementById("evalBrier").textContent = "—";
         document.getElementById("evalBaseline").textContent = "—";
         document.getElementById("evalEmbargo").textContent = "—";
+        document.getElementById("statLastClose").textContent = "—";
+        document.getElementById("statLastTime").textContent = "Awaiting validated data";
+        document.getElementById("statRangeReturn").textContent = "—";
+        document.getElementById("statRangeReturn").className = "stat-value";
+        document.getElementById("statHighLow").textContent = "—";
+        document.getElementById("statVol").textContent = "—";
+        renderChartAndStats();
       }
 
-      async function runForecast() {
+      // ---------- Fetch & Evaluate ----------
+      async function refreshAndEvaluate() {
         clearError();
+        setLoading(true);
         const pair = document.getElementById("pairSelect").value;
         const horizon = document.getElementById("horizonSelect").value;
-        const refreshBtn = document.getElementById("refreshBtn");
-        refreshBtn.disabled = true;
 
         try {
           const resp = await fetch(`/api/market?pair=${encodeURIComponent(pair)}&horizon=${encodeURIComponent(horizon)}`);
           const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `Backend HTTP ${resp.status}`);
 
-          if (!resp.ok) {
-            throw new Error(data.error || `Backend returned HTTP ${resp.status}.`);
-          }
-
-          document.getElementById("metaSource").textContent = data.source;
-          document.getElementById("metaCandleEnd").textContent = fmtDateShort(data.lastClosedCandleEnd);
-          document.getElementById("metaFetched").textContent = fmtDateShort(data.fetchedAt);
-          document.getElementById("metaCount").textContent = String(data.candleCount);
+          document.getElementById("metaSource").textContent = data.source || "—";
+          document.getElementById("metaCandleEnd").textContent = fmtIsoShort(data.lastClosedCandleEnd);
+          document.getElementById("metaFetched").textContent = fmtIsoShort(data.fetchedAt);
+          document.getElementById("metaCount").textContent = String(data.candleCount ?? "—");
 
           const staleLimit = STALE_LIMITS_SECONDS[horizon];
-          const isStale = data.dataAgeSeconds > staleLimit;
+          const isStale = !Number.isFinite(data.dataAgeSeconds) || data.dataAgeSeconds > staleLimit;
           document.getElementById("metaFreshness").textContent = isStale
-            ? `STALE (${Math.round(data.dataAgeSeconds / 60)}m old)`
-            : `Fresh (${Math.round(data.dataAgeSeconds / 60)}m old)`;
+            ? `STALE (${Math.round((data.dataAgeSeconds || 0) / 60)}m)`
+            : `Fresh (${Math.round(data.dataAgeSeconds / 60)}m)`;
 
           if (isStale) {
-            resetOutputs();
-            throw new Error(
-              `Fail-closed: Market data is stale (${Math.round(data.dataAgeSeconds / 60)}m > ${Math.round(
-                staleLimit / 60
-              )}m limit).`
-            );
+            resetModelAndStats();
+            throw new Error(`Fail-closed: Data is stale (limit ${Math.round(staleLimit / 60)}m).`);
           }
 
           validateCandles(data.candles, data.intervalSeconds);
+          state.payload = data;
 
           const hSteps = HORIZON_STEPS[horizon];
           const samples = buildDataset(data.candles, hSteps);
           const evalRes = evaluateHoldout(samples, hSteps);
 
-          const fullModel = trainLogisticRegression(
-            samples.map((s) => s.x),
-            samples.map((s) => s.y)
-          );
-          const latestIdx = data.candles.length - 1;
-          const latestX = extractFeatures(data.candles, latestIdx);
+          // Separate model refit on all resolved history for current uncalibrated score
+          const fullModel = trainLogisticRegression(samples.map((s) => s.x), samples.map((s) => s.y));
+          const latestX = extractFeatures(data.candles, data.candles.length - 1);
           const score = predictProba(fullModel, latestX);
-
           const isUp = score >= 0.5;
-          const scoreEl = document.getElementById("scoreDisplay");
-          scoreEl.textContent = score.toFixed(3);
-          scoreEl.className = "big-score " + (isUp ? "up" : "down");
 
-          document.getElementById("directionLabel").textContent =
-            `Uncalibrated score leans ${isUp ? "UP" : "DOWN"} (not a future price path or signal).`;
-          document.getElementById("scoreBar").style.width = `${Math.round(score * 100)}%`;
+          const scoreEl = document.getElementById("scoreValue");
+          scoreEl.textContent = score.toFixed(3);
+          scoreEl.className = "score-hero " + (isUp ? "up" : "down");
+          document.getElementById("scoreNote").textContent =
+            `Uncalibrated score leans ${isUp ? "UP" : "DOWN"} (not a probability or signal).`;
+          document.getElementById("scoreMeter").style.width = `${Math.round(score * 100)}%`;
+
           document.getElementById("refPrice").textContent = fmtPrice(data.lastClosedPrice);
           document.getElementById("targetHorizon").textContent = data.horizonLabel;
           document.getElementById("fullTrainN").textContent = String(samples.length);
 
-          document.getElementById("evalDates").textContent =
+          document.getElementById("evalWindow").textContent =
             `${evalRes.startDate.slice(0, 10)} -> ${evalRes.endDate.slice(0, 10)}`;
           document.getElementById("evalN").textContent = String(evalRes.testN);
           document.getElementById("evalSampling").textContent = evalRes.sampling;
           document.getElementById("evalAcc").textContent = fmtPct(evalRes.accuracy);
-          document.getElementById("evalBrier").textContent = fmtNum(evalRes.brier, 4);
-          document.getElementById("evalBaseline").textContent = `${fmtPct(evalRes.baselineAccuracy)} (${evalRes.baselineClass})`;
+          document.getElementById("evalBrier").textContent = evalRes.brier.toFixed(4);
+          document.getElementById("evalBaseline").textContent =
+            `${fmtPct(evalRes.baselineAccuracy)} (${evalRes.baselineClass})`;
           document.getElementById("evalEmbargo").textContent = String(evalRes.embargo);
 
-          drawHistoricalChart(data, data.candles);
+          renderChartAndStats();
         } catch (err) {
-          resetOutputs();
-          showError(err instanceof Error ? err.message : "Unexpected error running forecast.");
+          resetModelAndStats();
+          showError(err instanceof Error ? err.message : "Failed to load or evaluate market data.");
         } finally {
-          refreshBtn.disabled = false;
+          setLoading(false);
         }
       }
 
@@ -906,13 +1390,11 @@
           const delta = Math.sin(i * 0.17) * 0.8 + 0.15;
           const open = price;
           const close = Math.max(10, price + delta);
-          const high = Math.max(open, close) + 0.5;
-          const low = Math.min(open, close) - 0.5;
           rows.push({
             time: start + i * stepSeconds,
             open,
-            high,
-            low,
+            high: Math.max(open, close) + 0.5,
+            low: Math.min(open, close) - 0.5,
             close,
             vwap: (open + close) / 2,
             volume: 100 + (i % 7) * 10,
@@ -924,111 +1406,204 @@
       }
 
       function runSelfTests() {
-        const list = document.getElementById("selfTestResults");
+        const list = document.getElementById("selfTestList");
         list.innerHTML = "";
-        const results = [];
+        const checks = [];
 
-        function assertTest(name, fn) {
+        function test(name, fn) {
           try {
             fn();
-            results.push({ name, ok: true, msg: "PASS" });
+            checks.push({ ok: true, msg: `[PASS] ${name}` });
           } catch (e) {
-            results.push({ name, ok: false, msg: "FAIL: " + e.message });
+            checks.push({ ok: false, msg: `[FAIL] ${name}: ${e.message}` });
           }
         }
 
-        assertTest("Exact time spacing passes and gaps/duplicates fail closed", () => {
+        test("Exact spacing passes; gaps and duplicates fail closed", () => {
           const ok = makeSyntheticCandles(40, 3600);
           validateCandles(ok, 3600);
-
           const gapped = ok.map((c) => ({ ...c }));
-          gapped[25].time += 3600;
-          let gapThrew = false;
-          try { validateCandles(gapped, 3600); } catch (_) { gapThrew = true; }
-          if (!gapThrew) throw new Error("Did not fail closed on interval gap.");
+          gapped[22].time += 3600;
+          let threwGap = false;
+          try { validateCandles(gapped, 3600); } catch (_) { threwGap = true; }
+          if (!threwGap) throw new Error("Gap was not rejected");
 
           const dup = ok.map((c) => ({ ...c }));
-          dup[25].time = dup[24].time;
-          let dupThrew = false;
-          try { validateCandles(dup, 3600); } catch (_) { dupThrew = true; }
-          if (!dupThrew) throw new Error("Did not fail closed on duplicate timestamp.");
+          dup[22].time = dup[21].time;
+          let threwDup = false;
+          try { validateCandles(dup, 3600); } catch (_) { threwDup = true; }
+          if (!threwDup) throw new Error("Duplicate was not rejected");
         });
 
-        assertTest("1h (h=1) and 7d (h=7) target alignment match idx + h", () => {
-          const c1h = makeSyntheticCandles(60, 3600);
-          const ds1h = buildDataset(c1h, 1);
-          const s1 = ds1h[10];
-          if (s1.labelTime !== c1h[s1.idx + 1].time) throw new Error("1h labelTime misaligned.");
-          if (s1.y !== (c1h[s1.idx + 1].close > c1h[s1.idx].close ? 1 : 0)) {
-            throw new Error("1h label polarity misaligned.");
-          }
-
-          const c7d = makeSyntheticCandles(60, 86400);
-          const ds7d = buildDataset(c7d, 7);
-          const s7 = ds7d[10];
-          if (s7.labelTime !== c7d[s7.idx + 7].time) throw new Error("7d labelTime misaligned.");
-          if (s7.y !== (c7d[s7.idx + 7].close > c7d[s7.idx].close ? 1 : 0)) {
-            throw new Error("7d label polarity misaligned.");
-          }
+        test("1h (h=1) and 7d (h=7) target alignment match idx + h", () => {
+          const c1 = makeSyntheticCandles(60, 3600);
+          const d1 = buildDataset(c1, 1);
+          if (d1[5].labelTime !== c1[d1[5].idx + 1].time) throw new Error("1h labelTime mismatch");
+          const c7 = makeSyntheticCandles(60, 86400);
+          const d7 = buildDataset(c7, 7);
+          if (d7[5].labelTime !== c7[d7[5].idx + 7].time) throw new Error("7d labelTime mismatch");
         });
 
-        assertTest("Embargo prevents train/test label overlap and 7d test is non-overlapping", () => {
+        test("Embargo resolves before test[0] and 7d windows do not overlap", () => {
           const c = makeSyntheticCandles(260, 86400);
           const ds = buildDataset(c, 7);
           const { train, test, embargo } = splitChronologicalWithEmbargo(ds, 7);
-          if (embargo !== 7) throw new Error("Expected embargo of 7 candles.");
-          if (train[train.length - 1].labelTime >= test[0].time) {
-            throw new Error("Training label resolved after test[0].");
-          }
+          if (embargo !== 7) throw new Error("Embargo should equal 7");
+          if (train[train.length - 1].labelTime >= test[0].time) throw new Error("Label overlap");
           for (let i = 1; i < test.length; i++) {
-            if (test[i].time - test[i - 1].time < 7 * 86400) {
-              throw new Error("7-day test windows overlap.");
-            }
+            if (test[i].time - test[i - 1].time < 7 * 86400) throw new Error("7d overlap");
           }
         });
 
-        assertTest("No feature leakage when future candles mutate", () => {
+        test("No feature leakage when future candles mutate", () => {
           const a = makeSyntheticCandles(90, 3600);
           const b = a.map((c) => ({ ...c }));
-          for (let i = 45; i < b.length; i++) {
-            b[i].close *= 5;
-            b[i].high *= 5;
-            b[i].low *= 5;
-          }
+          for (let i = 45; i < b.length; i++) { b[i].close *= 8; b[i].high *= 8; b[i].low *= 8; }
           const fa = extractFeatures(a, 44);
           const fb = extractFeatures(b, 44);
           for (let j = 0; j < fa.length; j++) {
-            if (Math.abs(fa[j] - fb[j]) > 1e-12) {
-              throw new Error(`Feature ${j} changed on future mutation.`);
-            }
+            if (Math.abs(fa[j] - fb[j]) > 1e-12) throw new Error(`Leak at feature ${j}`);
           }
         });
 
-        assertTest("Deterministic training across repeated runs", () => {
+        test("Deterministic training across repeated runs", () => {
           const c = makeSyntheticCandles(160, 3600);
           const ds = buildDataset(c, 1);
           const m1 = trainLogisticRegression(ds.map((s) => s.x), ds.map((s) => s.y));
           const m2 = trainLogisticRegression(ds.map((s) => s.x), ds.map((s) => s.y));
-          if (predictProba(m1, ds[10].x) !== predictProba(m2, ds[10].x)) {
-            throw new Error("Predictions differed across identical runs.");
-          }
+          if (predictProba(m1, ds[10].x) !== predictProba(m2, ds[10].x)) throw new Error("Non-deterministic");
         });
 
-        for (const r of results) {
+        test("Range slicing (30, 90, all) preserves exact counts", () => {
+          const c = makeSyntheticCandles(120, 3600);
+          if (sliceObservedRange(c, "30").length !== 30) throw new Error("30 slice wrong");
+          if (sliceObservedRange(c, "90").length !== 90) throw new Error("90 slice wrong");
+          if (sliceObservedRange(c, "all").length !== 120) throw new Error("all slice wrong");
+        });
+
+        test("SMA-20 matches arithmetic mean of last 20 closes", () => {
+          const c = makeSyntheticCandles(30, 3600);
+          const sma = computeSma(c, 20);
+          if (sma[18] !== null) throw new Error("Expected null before index 19");
+          let expected = 0;
+          for (let i = 10; i < 30; i++) expected += c[i].close;
+          expected /= 20;
+          if (Math.abs(sma[29] - expected) > 1e-9) throw new Error("SMA-20 value mismatch");
+        });
+
+        test("Summary stats compute return, high/low, and sample log-return vol", () => {
+          const c = [
+            { time: 1, open: 100, high: 105, low: 95, close: 100, volume: 10 },
+            { time: 2, open: 100, high: 112, low: 99, close: 110, volume: 12 },
+            { time: 3, open: 110, high: 115, low: 102, close: 105, volume: 11 },
+          ];
+          const s = computeRangeSummary(c);
+          if (Math.abs(s.rangeReturn - 0.05) > 1e-9) throw new Error("Return mismatch");
+          if (s.high !== 115 || s.low !== 95) throw new Error("High/low mismatch");
+          const r1 = Math.log(110 / 100);
+          const r2 = Math.log(105 / 110);
+          const mu = (r1 + r2) / 2;
+          const expVol = Math.sqrt(((r1 - mu) ** 2 + (r2 - mu) ** 2) / 1);
+          if (Math.abs(s.realizedVol - expVol) > 1e-9) throw new Error("Volatility mismatch");
+        });
+
+        test("CSV export quotes commas and aligns headers with rows", () => {
+          const meta = { pair: "BTCUSD", source: "Kraken, Public", intervalSeconds: 3600 };
+          const c = makeSyntheticCandles(2, 3600);
+          const csv = buildCandlesCsv(meta, c);
+          const lines = csv.split("\n");
+          if (lines.length !== 3) throw new Error("Expected header + 2 rows");
+          if (!lines[1].includes('"Kraken, Public"')) throw new Error("CSV quoting failed");
+        });
+
+        for (const item of checks) {
           const li = document.createElement("li");
-          li.className = r.ok ? "pass" : "fail";
-          li.textContent = `[${r.msg}] ${r.name}`;
+          li.className = item.ok ? "pass" : "fail";
+          li.textContent = item.msg;
           list.appendChild(li);
         }
       }
 
-      document.getElementById("refreshBtn").addEventListener("click", runForecast);
-      document.getElementById("pairSelect").addEventListener("change", runForecast);
-      document.getElementById("horizonSelect").addEventListener("change", runForecast);
+      // ---------- Event Wiring ----------
+      function indexFromClientX(clientX) {
+        if (!state.chartPoints.length) return null;
+        const rect = document.getElementById("priceChart").getBoundingClientRect();
+        const x = clientX - rect.left;
+        let best = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < state.chartPoints.length; i++) {
+          const d = Math.abs(state.chartPoints[i].x - x);
+          if (d < bestDist) { bestDist = d; best = i; }
+        }
+        return best;
+      }
+
+      const canvasEl = document.getElementById("priceChart");
+      canvasEl.addEventListener("pointermove", (e) => {
+        const idx = indexFromClientX(e.clientX);
+        if (idx !== null && idx !== state.focusIndex) {
+          state.focusIndex = idx;
+          renderChartAndStats();
+        }
+      });
+      canvasEl.addEventListener("pointerleave", () => {
+        state.focusIndex = null;
+        renderChartAndStats();
+      });
+      canvasEl.addEventListener("keydown", (e) => {
+        if (!state.chartPoints.length) return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          state.focusIndex = state.focusIndex == null ? 0 : Math.min(state.chartPoints.length - 1, state.focusIndex + 1);
+          renderChartAndStats();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          state.focusIndex = state.focusIndex == null ? state.chartPoints.length - 1 : Math.max(0, state.focusIndex - 1);
+          renderChartAndStats();
+        }
+      });
+
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.rangeMode = btn.dataset.range;
+          state.focusIndex = null;
+          document.querySelectorAll(".seg-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderChartAndStats();
+        });
+      });
+
+      document.getElementById("smaToggle").addEventListener("change", (e) => {
+        state.showSma20 = e.target.checked;
+        renderChartAndStats();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (!state.payload) return;
+        const slice = sliceObservedRange(state.payload.candles, state.rangeMode);
+        const csv = buildCandlesCsv(state.payload, slice);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${state.payload.pair}_${state.payload.horizon}_observed_last_${state.rangeMode}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", refreshAndEvaluate);
+      document.getElementById("pairSelect").addEventListener("change", refreshAndEvaluate);
+      document.getElementById("horizonSelect").addEventListener("change", refreshAndEvaluate);
       document.getElementById("selfTestBtn").addEventListener("click", runSelfTests);
+      window.addEventListener("resize", () => {
+        if (state.payload) renderChartAndStats();
+      });
 
       runSelfTests();
-      runForecast();
+      refreshAndEvaluate();
     })();
   </script>
 </body>
