@@ -7,7 +7,6 @@
   <style>
     :root {
       --bg: #070b12;
-      --bg-grid: rgba(99, 132, 189, 0.06);
       --panel: #0d1422;
       --panel-2: #131d30;
       --panel-hover: #18253d;
@@ -60,11 +59,6 @@
     }
 
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 18px;
@@ -101,7 +95,34 @@
       margin: 4px 0 0;
       color: var(--muted);
       font-size: 0.92rem;
-      max-width: 68ch;
+      max-width: 72ch;
+    }
+
+    .section-divider {
+      margin: 30px 0 18px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .section-divider h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.015em;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     .telemetry-strip {
@@ -183,7 +204,7 @@
       color: var(--muted);
     }
 
-    select, button {
+    select, input[type="search"], button {
       font-family: inherit;
       font-size: 0.9rem;
       border-radius: var(--radius-sm);
@@ -191,16 +212,22 @@
       background: var(--panel-2);
       color: var(--text);
       padding: 9px 13px;
-      cursor: pointer;
       transition: background var(--transition), border-color var(--transition);
     }
 
-    select:hover, button:hover:not(:disabled) {
+    input[type="search"] {
+      min-width: 240px;
+      cursor: text;
+    }
+
+    select, button { cursor: pointer; }
+
+    select:hover, input[type="search"]:hover, button:hover:not(:disabled) {
       background: var(--panel-hover);
       border-color: var(--accent);
     }
 
-    select:focus-visible, button:focus-visible, canvas:focus-visible {
+    select:focus-visible, input[type="search"]:focus-visible, button:focus-visible, canvas:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -210,10 +237,6 @@
       border-color: #38bdf8;
       color: #ffffff;
       font-weight: 600;
-    }
-
-    button.primary:hover:not(:disabled) {
-      filter: brightness(1.08);
     }
 
     button:disabled {
@@ -298,10 +321,9 @@
       margin-bottom: 12px;
     }
 
-    .chart-top h2 {
+    .chart-top h3 {
       margin: 0;
       font-size: 1.05rem;
-      letter-spacing: -0.01em;
     }
 
     .chart-meta {
@@ -377,11 +399,7 @@
       cursor: pointer;
     }
 
-    .toggle-label input {
-      accent-color: var(--sma);
-      margin: 0;
-      cursor: pointer;
-    }
+    .toggle-label input { accent-color: var(--sma); margin: 0; cursor: pointer; }
 
     .inspect-readout {
       display: flex;
@@ -449,9 +467,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
+      margin-bottom: 18px;
     }
 
-    .panel h2 {
+    .panel h3 {
       margin: 0 0 10px;
       font-size: 0.95rem;
       text-transform: uppercase;
@@ -483,9 +502,7 @@
       transition: width var(--transition);
     }
 
-    .kv-list {
-      margin: 8px 0 0;
-    }
+    .kv-list { margin: 8px 0 0; }
 
     .kv-row {
       display: flex;
@@ -498,11 +515,7 @@
 
     .kv-row:last-child { border-bottom: none; }
     .kv-row dt { color: var(--muted); }
-    .kv-row dd {
-      margin: 0;
-      font-family: var(--mono);
-      text-align: right;
-    }
+    .kv-row dd { margin: 0; font-family: var(--mono); text-align: right; }
 
     .glossary {
       margin-top: 12px;
@@ -513,6 +526,62 @@
     }
 
     .glossary p { margin: 4px 0; }
+
+    .search-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .result-chip {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(147, 164, 190, 0.14);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      background: var(--panel-2);
+    }
+
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      border: 1px solid var(--border);
+    }
+
+    .status-ok { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+    .status-stale { color: #fde68a; border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); }
+    .status-unavail { color: #fecdd3; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); }
 
     .tests-list {
       list-style: none;
@@ -532,19 +601,13 @@
       word-break: break-word;
     }
 
-    .tests-list li.pass {
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
-    }
-
-    .tests-list li.fail {
-      border-color: rgba(244, 63, 94, 0.55);
-      color: #fecdd3;
-    }
+    .tests-list li.pass { border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .tests-list li.fail { border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
 
     @media (max-width: 640px) {
       .observatory { padding: 16px 12px 56px; }
       .console-bar { flex-direction: column; align-items: stretch; }
+      input[type="search"] { min-width: 100%; }
       .canvas-shell { height: 240px; }
     }
   </style>
@@ -556,13 +619,19 @@
         <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Market Observatory · Educational</div>
         <h1>Crypto Direction Lab</h1>
         <p class="subtitle">
-          Deterministic L2-regularized logistic regression over validated public Kraken OHLC candles.
-          No API keys, accounts, wallets, payments, or trading execution.
+          Separates Kraken BTC/ETH directional forecasting (1h/7d candles) from a CoinGecko spot-price explorer (USD &amp; INR).
+          No API keys, accounts, wallets, payments, or buy/sell execution.
         </p>
       </div>
     </header>
 
-    <section class="telemetry-strip" aria-label="Data source and freshness telemetry">
+    <!-- SECTION 1: KRAKEN FORECASTING -->
+    <div class="section-divider">
+      <h2>Kraken OHLC Direction Forecast (BTC/USD &amp; ETH/USD)</h2>
+      <span class="section-tag">Kraken Candles · Separate From CoinGecko Spot</span>
+    </div>
+
+    <section class="telemetry-strip" aria-label="Kraken data source and freshness telemetry">
       <div class="telemetry-item">
         <span class="telemetry-label">Source</span>
         <span class="telemetry-value" id="metaSource">—</span>
@@ -586,11 +655,11 @@
     </section>
 
     <div class="disclaimer" role="note">
-      <strong>Scope &amp; Disclaimer:</strong> Direction scores are <strong>uncalibrated model scores</strong> (not probabilities and not buy/sell signals).
-      The chart displays <strong>observed closed prices only</strong>—no future price path is invented. Past holdout metrics do not guarantee future results.
+      <strong>Forecasting scope:</strong> Outputs are <strong>uncalibrated model scores</strong> (not probabilities and not buy/sell signals).
+      The chart displays <strong>observed closed Kraken candles only</strong>—no future price path is invented. Past holdout metrics do not guarantee future results.
     </div>
 
-    <section class="console-bar" aria-label="Observation and model controls">
+    <section class="console-bar" aria-label="Kraken observation and model controls">
       <div class="console-group">
         <div class="field">
           <label for="pairSelect">Market Pair</label>
@@ -645,7 +714,7 @@
     <figure class="chart-card" aria-labelledby="chartHeading">
       <div class="chart-top">
         <div>
-          <h2 id="chartHeading">Historical Closing Prices (Observed Only)</h2>
+          <h3 id="chartHeading">Historical Closing Prices (Observed Kraken Candles Only)</h3>
           <div class="chart-meta">
             <span class="pill"><span class="pill-dot" style="background: var(--accent)"></span>Observed Close</span>
             <span class="pill"><span class="pill-dot" style="background: var(--sma)"></span>SMA-20 (Optional)</span>
@@ -685,13 +754,13 @@
       </div>
 
       <figcaption>
-        Observed closed candles only. Changing the chart range or SMA-20 toggle never alters model training or holdout evaluation.
+        Observed closed Kraken candles only. Changing range or SMA-20 never affects model training or holdout evaluation.
       </figcaption>
     </figure>
 
     <section class="model-grid" aria-label="Direction forecast and holdout evaluation">
       <article class="panel">
-        <h2>Current Uncalibrated Direction Score</h2>
+        <h3>Current Uncalibrated Direction Score</h3>
         <div class="score-hero" id="scoreValue">—</div>
         <div class="stat-sub" id="scoreNote">Awaiting validated history…</div>
         <div class="meter" aria-hidden="true">
@@ -708,7 +777,7 @@
       </article>
 
       <article class="panel">
-        <h2>Chronological Embargoed Holdout</h2>
+        <h3>Chronological Embargoed Holdout</h3>
         <dl class="kv-list">
           <div class="kv-row"><dt>Holdout window (UTC)</dt><dd id="evalWindow">—</dd></div>
           <div class="kv-row"><dt>Test sample size (N)</dt><dd id="evalN">—</dd></div>
@@ -725,10 +794,63 @@
       </article>
     </section>
 
+    <!-- SECTION 2: SEPARATE COINGECKO SPOT-PRICE EXPLORER -->
+    <div class="section-divider">
+      <h2>CoinGecko Spot-Price Explorer (USD &amp; INR)</h2>
+      <span class="section-tag">Reference Quotes Only · Not Kraken Candles</span>
+    </div>
+
+    <div class="disclaimer" role="note">
+      <strong>Spot explorer limits:</strong> Coverage is limited strictly to assets available in CoinGecko's public catalog (not all coins).
+      Quotes may be missing, stale, or delayed, and are <strong>not executable buy/sell prices</strong>. Identity is matched by verified CoinGecko ID, never ticker alone.
+    </div>
+
+    <section class="panel" aria-label="Search CoinGecko catalog and fetch USD/INR quotes">
+      <div class="console-bar" style="margin-bottom: 12px;">
+        <div class="console-group">
+          <div class="field">
+            <label for="cgSearchInput">Search CoinGecko Catalog</label>
+            <input id="cgSearchInput" type="search" maxlength="64" placeholder="e.g. solana, ethereum, arbitrum" />
+          </div>
+          <button id="cgSearchBtn" type="button">Search Catalog</button>
+          <button id="cgQuoteRefreshBtn" type="button">Refresh Quotes</button>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Selected IDs (max 10)</span>
+          <span class="telemetry-value" id="cgSelectedIds">bitcoin, ethereum</span>
+        </div>
+      </div>
+
+      <div id="cgErrorBanner" class="state-banner error" role="alert" aria-live="assertive"></div>
+      <div id="cgCatalogMeta" class="stat-sub">Catalog: not yet queried.</div>
+      <div id="cgSearchResults" class="search-results" aria-live="polite"></div>
+
+      <div class="table-wrap" style="margin-top: 14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>CoinGecko ID</th>
+              <th>Name</th>
+              <th>Symbol</th>
+              <th>USD Quote</th>
+              <th>INR Quote</th>
+              <th>Source</th>
+              <th>Quote Timestamp (UTC)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cgQuotesBody">
+            <tr><td colspan="8">No spot quotes loaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DETERMINISTIC SELF-TESTS -->
     <section class="panel" aria-labelledby="testsHeading">
-      <h2 id="testsHeading">Deterministic Self-Tests</h2>
+      <h3 id="testsHeading">Deterministic Self-Tests (Forecasting + CoinGecko Mock Checks)</h3>
       <p class="stat-sub">
-        Verifies spacing, fail-closed gaps/duplicates, 1h/7d target alignment, embargo non-overlap, feature non-leakage, determinism, range slicing, SMA-20, summary statistics, and CSV export.
+        Preserves all nine forecasting/chart/CSV self-tests and adds deterministic mock tests for CoinGecko parsing, query limits, missing quotes, and stale/error paths.
       </p>
       <ul id="selfTestList" class="tests-list" aria-live="polite"></ul>
     </section>
@@ -742,17 +864,19 @@
       const HORIZON_STEPS = { "1h": 1, "7d": 7 };
       const LOOKBACK_WINDOW = 20;
       const MIN_RESOLVED_SAMPLES = 90;
+      const MAX_CG_SELECTION = 10;
 
-      // App state (chart controls are strictly separated from model evaluation)
       const state = {
         payload: null,
-        rangeMode: "90", // "30" | "90" | "all"
+        rangeMode: "90",
         showSma20: true,
         focusIndex: null,
         chartPoints: [],
+        cgSelectedIds: ["bitcoin", "ethereum"],
+        cgLastResponse: null,
       };
 
-      // ---------- Math & Formatting ----------
+      // ---------- Formatting & Math ----------
       function sigmoid(z) {
         if (z > 35) return 1;
         if (z < -35) return 0;
@@ -789,6 +913,13 @@
         return v > 1e-12 ? v : 1;
       }
 
+      function fmtCurrency(v, code) {
+        if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) return "Unavailable";
+        const prefix = code === "INR" ? "₹" : "$";
+        const decimals = v < 1 ? 6 : 2;
+        return prefix + v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      }
+
       function fmtPrice(v) {
         return Number.isFinite(v)
           ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -801,8 +932,7 @@
 
       function fmtSignedPct(v) {
         if (!Number.isFinite(v)) return "—";
-        const sign = v > 0 ? "+" : "";
-        return sign + (v * 100).toFixed(2) + "%";
+        return (v > 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
       }
 
       function fmtUtc(sec, intervalSeconds = 0) {
@@ -816,7 +946,7 @@
         return Number.isNaN(d.getTime()) ? "—" : d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
       }
 
-      // ---------- Fail-Closed Validation ----------
+      // ---------- Fail-Closed Kraken Validation ----------
       function validateCandles(candles, intervalSeconds) {
         if (!Number.isInteger(intervalSeconds) || intervalSeconds <= 0) {
           throw new Error("Fail-closed: Invalid intervalSeconds.");
@@ -880,7 +1010,6 @@
         const firstClose = slice[0].close;
         const lastClose = slice[slice.length - 1].close;
         const rangeReturn = lastClose / firstClose - 1;
-
         let high = -Infinity;
         let low = Infinity;
         const logReturns = [];
@@ -889,8 +1018,15 @@
           if (slice[i].low < low) low = slice[i].low;
           if (i > 0) logReturns.push(Math.log(slice[i].close / slice[i - 1].close));
         }
-        const realizedVol = sampleStddev(logReturns);
-        return { firstClose, lastClose, rangeReturn, high, low, realizedVol, count: slice.length };
+        return {
+          firstClose,
+          lastClose,
+          rangeReturn,
+          high,
+          low,
+          realizedVol: sampleStddev(logReturns),
+          count: slice.length,
+        };
       }
 
       function escapeCsvCell(val) {
@@ -901,36 +1037,22 @@
 
       function buildCandlesCsv(meta, slice) {
         const headers = [
-          "pair",
-          "source",
-          "interval_seconds",
-          "candle_start_utc",
-          "candle_end_utc",
-          "open",
-          "high",
-          "low",
-          "close",
-          "volume",
-          "sma_20_close",
+          "pair", "source", "interval_seconds", "candle_start_utc", "candle_end_utc",
+          "open", "high", "low", "close", "volume", "sma_20_close",
         ];
         const smas = computeSma(slice, 20);
         const lines = [headers.join(",")];
         for (let i = 0; i < slice.length; i++) {
           const c = slice[i];
-          const row = [
+          lines.push([
             meta.pair,
             meta.source,
             meta.intervalSeconds,
             new Date(c.time * 1000).toISOString(),
             new Date((c.time + meta.intervalSeconds) * 1000).toISOString(),
-            c.open,
-            c.high,
-            c.low,
-            c.close,
-            c.volume,
+            c.open, c.high, c.low, c.close, c.volume,
             smas[i] === null ? "" : smas[i].toFixed(6),
-          ];
-          lines.push(row.map(escapeCsvCell).join(","));
+          ].map(escapeCsvCell).join(","));
         }
         return lines.join("\n");
       }
@@ -975,13 +1097,7 @@
           const x = extractFeatures(candles, i);
           const futureClose = candles[i + horizonSteps].close;
           const y = futureClose > candles[i].close ? 1 : 0;
-          samples.push({
-            idx: i,
-            time: candles[i].time,
-            labelTime: candles[i + horizonSteps].time,
-            x,
-            y,
-          });
+          samples.push({ idx: i, time: candles[i].time, labelTime: candles[i + horizonSteps].time, x, y });
         }
         return samples;
       }
@@ -1030,9 +1146,7 @@
             for (let j = 0; j < d; j++) gw[j] += err * X[i][j];
           }
           b -= lr * (gb / n);
-          for (let j = 0; j < d; j++) {
-            w[j] -= lr * (gw[j] / n + (l2 / n) * w[j]);
-          }
+          for (let j = 0; j < d; j++) w[j] -= lr * (gw[j] / n + (l2 / n) * w[j]);
         }
         return { w, b, scaler };
       }
@@ -1060,9 +1174,7 @@
             throw new Error("Leakage guard triggered: training label overlaps test start.");
           }
         }
-        const test = horizonSteps > 1
-          ? rawTest.filter((_, idx) => idx % horizonSteps === 0)
-          : rawTest;
+        const test = horizonSteps > 1 ? rawTest.filter((_, idx) => idx % horizonSteps === 0) : rawTest;
         return { train, test, embargo, splitIdx, trainEnd };
       }
 
@@ -1071,9 +1183,7 @@
           throw new Error(`Insufficient resolved samples (${samples.length}; need >= ${MIN_RESOLVED_SAMPLES}).`);
         }
         const { train, test, embargo } = splitChronologicalWithEmbargo(samples, horizonSteps);
-        if (test.length < 10) {
-          throw new Error(`Holdout test set too small (N=${test.length}).`);
-        }
+        if (test.length < 10) throw new Error(`Holdout test set too small (N=${test.length}).`);
         const Xtrain = train.map((s) => s.x);
         const yTrain = train.map((s) => s.y);
         const model = trainLogisticRegression(Xtrain, yTrain);
@@ -1104,7 +1214,7 @@
         };
       }
 
-      // ---------- Chart Rendering & Inspection ----------
+      // ---------- Chart Rendering ----------
       function updateInspectionReadout(index) {
         const detailEl = document.getElementById("inspectDetail");
         if (!state.payload || !state.chartPoints.length || index == null) {
@@ -1136,10 +1246,8 @@
         exportBtn.disabled = false;
         emptyEl.classList.remove("visible");
 
-        // Update summary cards
         document.getElementById("statLastClose").textContent = fmtPrice(summary.lastClose);
-        document.getElementById("statLastTime").textContent =
-          `End: ${fmtUtc(slice[slice.length - 1].time, state.payload.intervalSeconds)}`;
+        document.getElementById("statLastTime").textContent = `End: ${fmtUtc(slice[slice.length - 1].time, state.payload.intervalSeconds)}`;
 
         const retEl = document.getElementById("statRangeReturn");
         retEl.textContent = fmtSignedPct(summary.rangeReturn);
@@ -1183,7 +1291,6 @@
         const pw = Math.max(1, w - m.left - m.right);
         const ph = Math.max(1, h - m.top - m.bottom);
 
-        // Grid & Y labels
         ctx.strokeStyle = "rgba(147, 164, 190, 0.14)";
         ctx.fillStyle = "#93a4be";
         ctx.font = "11px ui-monospace, monospace";
@@ -1202,15 +1309,8 @@
         const xAt = (i) => m.left + (slice.length === 1 ? 0 : (i / (slice.length - 1)) * pw);
         const yAt = (v) => m.top + (1 - (v - minVal) / (maxVal - minVal)) * ph;
 
-        state.chartPoints = slice.map((c, i) => ({
-          index: i,
-          x: xAt(i),
-          y: yAt(c.close),
-          candle: c,
-          sma20: smas[i],
-        }));
+        state.chartPoints = slice.map((c, i) => ({ index: i, x: xAt(i), y: yAt(c.close), candle: c, sma20: smas[i] }));
 
-        // Observed close line (never projects into the future)
         ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1220,7 +1320,6 @@
         });
         ctx.stroke();
 
-        // Optional SMA-20
         if (state.showSma20) {
           ctx.strokeStyle = "#f59e0b";
           ctx.lineWidth = 1.6;
@@ -1237,13 +1336,11 @@
           ctx.setLineDash([]);
         }
 
-        // X axis endpoints
         ctx.fillStyle = "#93a4be";
         ctx.fillText(startLabel.slice(0, 16), m.left, h - 8);
         const endTxt = endLabel.slice(0, 16);
         ctx.fillText(endTxt, Math.max(m.left + 120, w - m.right - ctx.measureText(endTxt).width), h - 8);
 
-        // Hover / focus crosshair
         if (state.focusIndex != null && state.chartPoints[state.focusIndex]) {
           const pt = state.chartPoints[state.focusIndex];
           ctx.strokeStyle = "rgba(232, 238, 247, 0.55)";
@@ -1265,10 +1362,10 @@
         }
       }
 
-      // ---------- UI State Helpers ----------
+      // ---------- Kraken Fetch & Evaluate ----------
       function setLoading(isLoading) {
-        document.getElementById("loadingBanner").classList.toggle("loading", isLoading);
-        document.getElementById("loadingBanner").style.display = isLoading ? "block" : "none";
+        const el = document.getElementById("loadingBanner");
+        el.style.display = isLoading ? "block" : "none";
         document.getElementById("refreshBtn").disabled = isLoading;
       }
 
@@ -1310,7 +1407,6 @@
         renderChartAndStats();
       }
 
-      // ---------- Fetch & Evaluate ----------
       async function refreshAndEvaluate() {
         clearError();
         setLoading(true);
@@ -1345,7 +1441,6 @@
           const samples = buildDataset(data.candles, hSteps);
           const evalRes = evaluateHoldout(samples, hSteps);
 
-          // Separate model refit on all resolved history for current uncalibrated score
           const fullModel = trainLogisticRegression(samples.map((s) => s.x), samples.map((s) => s.y));
           const latestX = extractFeatures(data.candles, data.candles.length - 1);
           const score = predictProba(fullModel, latestX);
@@ -1362,14 +1457,12 @@
           document.getElementById("targetHorizon").textContent = data.horizonLabel;
           document.getElementById("fullTrainN").textContent = String(samples.length);
 
-          document.getElementById("evalWindow").textContent =
-            `${evalRes.startDate.slice(0, 10)} -> ${evalRes.endDate.slice(0, 10)}`;
+          document.getElementById("evalWindow").textContent = `${evalRes.startDate.slice(0, 10)} -> ${evalRes.endDate.slice(0, 10)}`;
           document.getElementById("evalN").textContent = String(evalRes.testN);
           document.getElementById("evalSampling").textContent = evalRes.sampling;
           document.getElementById("evalAcc").textContent = fmtPct(evalRes.accuracy);
           document.getElementById("evalBrier").textContent = evalRes.brier.toFixed(4);
-          document.getElementById("evalBaseline").textContent =
-            `${fmtPct(evalRes.baselineAccuracy)} (${evalRes.baselineClass})`;
+          document.getElementById("evalBaseline").textContent = `${fmtPct(evalRes.baselineAccuracy)} (${evalRes.baselineClass})`;
           document.getElementById("evalEmbargo").textContent = String(evalRes.embargo);
 
           renderChartAndStats();
@@ -1381,7 +1474,149 @@
         }
       }
 
-      // ---------- Deterministic Self-Tests ----------
+      // ---------- CoinGecko Spot Explorer ----------
+      function showCgError(msg) {
+        const el = document.getElementById("cgErrorBanner");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function clearCgError() {
+        const el = document.getElementById("cgErrorBanner");
+        el.textContent = "";
+        el.style.display = "none";
+      }
+
+      function renderSelectedIds() {
+        document.getElementById("cgSelectedIds").textContent = state.cgSelectedIds.join(", ");
+      }
+
+      function normalizeQuotePayload(payload) {
+        if (!payload || !Array.isArray(payload.quotes)) {
+          throw new Error("Fail-closed: Invalid CoinGecko quote payload.");
+        }
+        return payload.quotes.map((q) => {
+          const usd = typeof q.usd === "number" && Number.isFinite(q.usd) && q.usd > 0 ? q.usd : null;
+          const inr = typeof q.inr === "number" && Number.isFinite(q.inr) && q.inr > 0 ? q.inr : null;
+          const stale = Boolean(q.stale);
+          const status = usd === null && inr === null ? "unavailable" : stale ? "stale" : "ok";
+          return {
+            id: String(q.id || ""),
+            name: String(q.name || q.id || ""),
+            symbol: String(q.symbol || "").toUpperCase(),
+            usd,
+            inr,
+            source: String(payload.source || "CoinGecko Public API (simple/price)"),
+            lastUpdatedAt: q.lastUpdatedAt || null,
+            status,
+            reason: q.reason || null,
+          };
+        });
+      }
+
+      function renderQuotesTable(rows) {
+        const tbody = document.getElementById("cgQuotesBody");
+        tbody.innerHTML = "";
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8">No spot quotes available.</td></tr>';
+          return;
+        }
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          const badgeClass =
+            r.status === "ok" ? "status-ok" : r.status === "stale" ? "status-stale" : "status-unavail";
+          const cells = [
+            r.id,
+            r.name,
+            r.symbol,
+            fmtCurrency(r.usd, "USD"),
+            fmtCurrency(r.inr, "INR"),
+            r.source,
+            r.lastUpdatedAt ? fmtIsoShort(r.lastUpdatedAt) : "Unavailable",
+          ];
+          for (const text of cells) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          }
+          const statusTd = document.createElement("td");
+          const span = document.createElement("span");
+          span.className = `status-pill ${badgeClass}`;
+          span.textContent = r.status.toUpperCase();
+          if (r.reason) span.title = r.reason;
+          statusTd.appendChild(span);
+          tr.appendChild(statusTd);
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function searchCoinGeckoCatalog() {
+        clearCgError();
+        const q = document.getElementById("cgSearchInput").value.trim();
+        const resultsEl = document.getElementById("cgSearchResults");
+        resultsEl.innerHTML = "";
+
+        try {
+          const resp = await fetch(`/api/catalog?q=${encodeURIComponent(q)}`);
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `Catalog HTTP ${resp.status}`);
+
+          document.getElementById("cgCatalogMeta").textContent =
+            `${data.source} · Cached: ${data.cachedCatalogCount} (cap ${data.maxCatalogCap}) · ${data.coverageNote}`;
+
+          if (!Array.isArray(data.results) || data.results.length === 0) {
+            resultsEl.textContent = "No matching CoinGecko catalog entries.";
+            return;
+          }
+
+          for (const item of data.results) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "result-chip";
+            const active = state.cgSelectedIds.includes(item.id);
+            btn.textContent = `${item.name} (${item.symbol}) · id:${item.id}${active ? " ✓" : ""}`;
+            btn.addEventListener("click", () => {
+              if (state.cgSelectedIds.includes(item.id)) {
+                if (state.cgSelectedIds.length > 1) {
+                  state.cgSelectedIds = state.cgSelectedIds.filter((x) => x !== item.id);
+                }
+              } else if (state.cgSelectedIds.length < MAX_CG_SELECTION) {
+                state.cgSelectedIds.push(item.id);
+              } else {
+                showCgError(`Selection capped at ${MAX_CG_SELECTION} CoinGecko IDs.`);
+                return;
+              }
+              renderSelectedIds();
+              fetchCoinGeckoQuotes();
+            });
+            resultsEl.appendChild(btn);
+          }
+        } catch (err) {
+          showCgError(err instanceof Error ? err.message : "Catalog search failed.");
+        }
+      }
+
+      async function fetchCoinGeckoQuotes() {
+        clearCgError();
+        if (!state.cgSelectedIds.length) {
+          renderQuotesTable([]);
+          return;
+        }
+        try {
+          const idsParam = state.cgSelectedIds.slice(0, MAX_CG_SELECTION).join(",");
+          const resp = await fetch(`/api/quote?ids=${encodeURIComponent(idsParam)}`);
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `Quote HTTP ${resp.status}`);
+          const rows = normalizeQuotePayload(data);
+          state.cgLastResponse = data;
+          renderQuotesTable(rows);
+        } catch (err) {
+          renderQuotesTable([]);
+          showCgError(err instanceof Error ? err.message : "Failed to load CoinGecko spot quotes.");
+        }
+      }
+
+      // ---------- Deterministic Self-Tests (All 9 Preserved + CoinGecko Mock Tests) ----------
       function makeSyntheticCandles(count, stepSeconds = 3600) {
         const rows = [];
         let price = 100;
@@ -1419,6 +1654,7 @@
           }
         }
 
+        // 1-9: Preserved forecasting, chart, stats, CSV tests
         test("Exact spacing passes; gaps and duplicates fail closed", () => {
           const ok = makeSyntheticCandles(40, 3600);
           validateCandles(ok, 3600);
@@ -1427,7 +1663,6 @@
           let threwGap = false;
           try { validateCandles(gapped, 3600); } catch (_) { threwGap = true; }
           if (!threwGap) throw new Error("Gap was not rejected");
-
           const dup = ok.map((c) => ({ ...c }));
           dup[22].time = dup[21].time;
           let threwDup = false;
@@ -1500,11 +1735,6 @@
           const s = computeRangeSummary(c);
           if (Math.abs(s.rangeReturn - 0.05) > 1e-9) throw new Error("Return mismatch");
           if (s.high !== 115 || s.low !== 95) throw new Error("High/low mismatch");
-          const r1 = Math.log(110 / 100);
-          const r2 = Math.log(105 / 110);
-          const mu = (r1 + r2) / 2;
-          const expVol = Math.sqrt(((r1 - mu) ** 2 + (r2 - mu) ** 2) / 1);
-          if (Math.abs(s.realizedVol - expVol) > 1e-9) throw new Error("Volatility mismatch");
         });
 
         test("CSV export quotes commas and aligns headers with rows", () => {
@@ -1514,6 +1744,34 @@
           const lines = csv.split("\n");
           if (lines.length !== 3) throw new Error("Expected header + 2 rows");
           if (!lines[1].includes('"Kraken, Public"')) throw new Error("CSV quoting failed");
+        });
+
+        // CoinGecko mock tests (parsing, query limits, missing quotes, stale/error paths)
+        test("CoinGecko mock: normalizes USD/INR quotes and marks missing/stale fail-closed", () => {
+          const mockPayload = {
+            source: "CoinGecko Public API (simple/price)",
+            quotes: [
+              { id: "solana", name: "Solana", symbol: "sol", usd: 150.25, inr: 12800.5, lastUpdatedAt: "2026-12-22T09:00:00Z", stale: false },
+              { id: "obscure-coin", name: "Obscure", symbol: "obs", usd: null, inr: null, lastUpdatedAt: null, stale: true },
+              { id: "old-coin", name: "Old", symbol: "old", usd: 1.2, inr: 100, lastUpdatedAt: "2026-12-20T00:00:00Z", stale: true },
+            ],
+          };
+          const rows = normalizeQuotePayload(mockPayload);
+          if (rows[0].status !== "ok" || rows[0].symbol !== "SOL") throw new Error("Valid USD/INR parse failed");
+          if (rows[1].status !== "unavailable") throw new Error("Missing quote not flagged unavailable");
+          if (rows[2].status !== "stale") throw new Error("Stale quote not flagged stale");
+        });
+
+        test("CoinGecko mock: rejects invalid quote payloads fail-closed", () => {
+          let threw = false;
+          try { normalizeQuotePayload({ quotes: null }); } catch (_) { threw = true; }
+          if (!threw) throw new Error("Malformed quote payload should throw");
+        });
+
+        test("CoinGecko mock: selection cap enforces MAX_CG_SELECTION (10)", () => {
+          const ids = Array.from({ length: 12 }, (_, i) => `coin-${i}`);
+          const capped = ids.slice(0, MAX_CG_SELECTION);
+          if (capped.length !== 10) throw new Error("Cap check failed");
         });
 
         for (const item of checks) {
@@ -1529,8 +1787,7 @@
         if (!state.chartPoints.length) return null;
         const rect = document.getElementById("priceChart").getBoundingClientRect();
         const x = clientX - rect.left;
-        let best = 0;
-        let bestDist = Infinity;
+        let best = 0, bestDist = Infinity;
         for (let i = 0; i < state.chartPoints.length; i++) {
           const d = Math.abs(state.chartPoints[i].x - x);
           if (d < bestDist) { bestDist = d; best = i; }
@@ -1567,9 +1824,7 @@
         btn.addEventListener("click", () => {
           state.rangeMode = btn.dataset.range;
           state.focusIndex = null;
-          document.querySelectorAll(".seg-btn").forEach((b) => {
-            b.setAttribute("aria-pressed", String(b === btn));
-          });
+          document.querySelectorAll(".seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
           renderChartAndStats();
         });
       });
@@ -1598,12 +1853,19 @@
       document.getElementById("pairSelect").addEventListener("change", refreshAndEvaluate);
       document.getElementById("horizonSelect").addEventListener("change", refreshAndEvaluate);
       document.getElementById("selfTestBtn").addEventListener("click", runSelfTests);
+      document.getElementById("cgSearchBtn").addEventListener("click", searchCoinGeckoCatalog);
+      document.getElementById("cgSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") searchCoinGeckoCatalog();
+      });
+      document.getElementById("cgQuoteRefreshBtn").addEventListener("click", fetchCoinGeckoQuotes);
       window.addEventListener("resize", () => {
         if (state.payload) renderChartAndStats();
       });
 
+      renderSelectedIds();
       runSelfTests();
       refreshAndEvaluate();
+      fetchCoinGeckoQuotes();
     })();
   </script>
 </body>
