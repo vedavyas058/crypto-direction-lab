@@ -1,5 +1,11 @@
 # Crypto Direction Lab
 
+**[Open Orbit · AI crypto portfolio](https://orbit-crypto-portfolio.onrender.com/)** · [Portfolio documentation and evaluation](portfolio/README.md) · [API health](https://orbit-crypto-portfolio.onrender.com/api/health)
+
+[![Orbit dashboard](portfolio/docs/markets.png)](https://orbit-crypto-portfolio.onrender.com/)
+
+## Original direction lab
+
 A free, zero-dependency, educational web app for exploring **deterministic machine learning** on public Kraken OHLC data (`BTC/USD` and `ETH/USD`) for two horizons:
 - **1-hour** (`interval=60`, horizon = 1 candle)
 - **7-day** (`interval=1440`, horizon = 7 candles)
@@ -22,3 +28,5 @@ No API keys, no accounts, no paid services, no trading, and no wallet access.
 1. Install the Vercel CLI (optional for local full-stack preview):
    ```bash
    npm i -g vercel
+   ```
+2. Run `vercel dev` in the repository root. The separate portfolio has its own setup guide above.
