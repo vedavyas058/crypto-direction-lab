@@ -9,6 +9,10 @@ Orbit helps you track hypothetical crypto holdings and see how forecast errors c
 ![Market dashboard with Bitcoin daily closes and a 30-day forecast](docs/markets.png)
 
 ## Explore the app
+![Orbit home](docs/home1380.png)
+
+[Mobile homepage](docs/home390.png) · Switch between daily gainers, losers and trading volume. Use the price simulator to explore hypothetical changes from −100% to +200%. Export your paper positions as a CSV from Portfolio. Downloads contain private holding information. Store them securely.
+
 
 - Search, sort or filter up to 100 listings. Compare two assets and convert to USD, INR, EUR, GBP, AED or AUD.
 - Star assets for your watchlist. Choose a supported pair for daily candles, closing prices, volume and interactive OHLC readings.

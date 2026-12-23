@@ -2,7 +2,7 @@
 
 **[Open Orbit · AI crypto portfolio](https://orbit-crypto-portfolio.onrender.com/)** · [Portfolio documentation and evaluation](portfolio/README.md) · [API health](https://orbit-crypto-portfolio.onrender.com/api/health)
 
-[![Orbit dashboard](portfolio/docs/markets.png)](https://orbit-crypto-portfolio.onrender.com/)
+[![Orbit dashboard](portfolio/docs/home1380.png)](https://orbit-crypto-portfolio.onrender.com/)
 
 ## Original direction lab
 

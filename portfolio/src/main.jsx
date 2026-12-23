@@ -20,7 +20,10 @@ import { Portfolio, Auth, AddHolding } from "./Portfolio";
 import { Markets, Convert, Compare } from "./Markets";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
-const pages = ["Markets", "Portfolio", "Watchlist", "Forecasts"];
+import { House } from "lucide-react";
+import { Home, Scenario, Export } from "./Home";
+import "./home.css";
+const pages = ["Home", "Markets", "Portfolio", "Watchlist", "Forecasts"];
 const dialogs = {
   login: "Sign in",
   signup: "Create account",
@@ -37,7 +40,7 @@ function readGuest() {
   return { lots: [], watch: [] };
 }
 function App() {
-  const [page, go] = useState("Markets"),
+  const [page, go] = useState("Home"),
     [id, select] = useState("bitcoin"),
     [horizon, set] = useState(30);
   const [light, theme] = useState(
@@ -133,13 +136,13 @@ function App() {
     <>
       <header>
         <div className="shell top">
-          <button className="logo" onClick={() => navigate("Markets")}>
+          <button className="logo" onClick={() => navigate("Home")}>
             <img src="/orbit.svg" width="35" alt="" />
             Orbit
           </button>
           <nav>
             {pages.map((p, i) => {
-              const I = [ChartNoAxesCombined, Wallet, Star, Sparkles][i];
+              const I = [House, ChartNoAxesCombined, Wallet, Star, Sparkles][i];
               return (
                 <button
                   key={p}
@@ -194,61 +197,71 @@ function App() {
         </div>
       </header>
       <main className="shell">
-        <div className="row between title">
-          <div className="row heading">
-            <h1>
-              {page === "Markets"
-                ? "Market overview"
-                : details
-                  ? "Forecast lab"
-                  : page}
-            </h1>
-            {stamp && (
+        {page !== "Home" && (
+          <div className="row between title">
+            <div className="row heading">
+              <h1>
+                {page === "Markets"
+                  ? "Market overview"
+                  : details
+                    ? "Forecast lab"
+                    : page}
+              </h1>
+              {stamp && (
+                <button
+                  className="status"
+                  onClick={() => {
+                    refresh(tick + 1);
+                    state.retry();
+                  }}
+                  aria-label="Refresh prices"
+                  title={
+                    market.data.source +
+                    " · " +
+                    new Date(stamp).toLocaleString()
+                  }
+                >
+                  <span className={fresh ? "dot" : "dot old"} />
+                  {fresh ? "Live" : "Delayed"} ·{" "}
+                  {new Date(stamp).toLocaleTimeString("en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  <RefreshCw
+                    size={13}
+                    className={market.loading ? "spin" : ""}
+                  />
+                </button>
+              )}
+            </div>
+            <div className="row tools">
               <button
-                className="status"
-                onClick={() => {
-                  refresh(tick + 1);
-                  state.retry();
-                }}
-                aria-label="Refresh prices"
-                title={
-                  market.data.source + " · " + new Date(stamp).toLocaleString()
-                }
+                className="ghost"
+                disabled={!coin}
+                onClick={() => modal("convert")}
               >
-                <span className={fresh ? "dot" : "dot old"} />
-                {fresh ? "Live" : "Delayed"} ·{" "}
-                {new Date(stamp).toLocaleTimeString("en-GB", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-                <RefreshCw size={13} className={market.loading ? "spin" : ""} />
+                <ArrowLeftRight size={16} />
+                Convert
               </button>
-            )}
+              <button
+                className="ghost"
+                disabled={coins.length < 2 || !coin}
+                onClick={() => modal("compare")}
+              >
+                <GitCompareArrows size={16} />
+                Compare
+              </button>
+            </div>
           </div>
-          <div className="row tools">
-            <button
-              className="ghost"
-              disabled={!coin}
-              onClick={() => modal("convert")}
-            >
-              <ArrowLeftRight size={16} />
-              Convert
-            </button>
-            <button
-              className="ghost"
-              disabled={coins.length < 2 || !coin}
-              onClick={() => modal("compare")}
-            >
-              <GitCompareArrows size={16} />
-              Compare
-            </button>
-          </div>
-        </div>
+        )}
         {error && !dialog && <p role="alert">{error}</p>}
         {!market.data ? (
           <Pending state={market} />
         ) : (
           <>
+            {page === "Home" && (
+              <Home {...{ coins, account, navigate, choose, modal, stamp }} />
+            )}
             {(page === "Markets" || details) &&
               (coin ? (
                 <div className="panels">
@@ -279,6 +292,12 @@ function App() {
                 update={update}
                 signIn={() => modal("login")}
               />
+            )}
+            {page === "Portfolio" && coin && (
+              <>
+                <Export lots={account.lots} />
+                <Scenario coins={coins} current={coin} />
+              </>
             )}
             {(page === "Markets" || page === "Watchlist") && (
               <Markets
