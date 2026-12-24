@@ -66,7 +66,7 @@ flowchart TD
 | server/app.js, server/accounts.js and server/index.js | API, authentication and static hosting |
 | tests/ and docs/ | Automated checks and browser screenshots |
 
-CoinGecko spot data and Kraken daily closes can differ. Listings cache for 90 seconds and analysis for up to ten minutes. Public providers can throttle requests. CoinMarketCap backup listings may omit sparklines. The analysis selector covers a subset of USD pairs.
+CoinGecko spot data and Kraken daily closes can differ. Market listings cache for five minutes on the server. Each browser also keeps its last successful public market snapshot for up to 30 minutes, and labels it as delayed if a provider throttles a refresh. Analysis data caches for up to ten minutes. Public providers can still throttle requests; CoinMarketCap backup listings may omit sparklines. The analysis selector covers a subset of USD pairs.
 
 ## Run locally
 

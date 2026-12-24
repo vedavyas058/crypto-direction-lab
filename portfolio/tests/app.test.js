@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { split, forecast, indicators } from "../server/model.js";
 import { validateCandles, cached, normalize } from "../server/market.js";
+import {
+  MARKET_CACHE_MAX_AGE,
+  readMarketCache,
+  writeMarketCache,
+} from "../src/cache.js";
 import { validatePortfolio } from "../server/accounts.js";
 import { createApp } from "../server/app.js";
 import { randomUUID } from "node:crypto";
@@ -46,6 +51,31 @@ test("deduplicate concurrent requests", async () => {
   let n = 0;
   await Promise.all([1, 2].map(() => cached("test", 5000, async () => ++n)));
   assert.equal(n, 1);
+});
+test("reuse only a recent saved market snapshot", () => {
+  const now = 1800000000000;
+  const storage = {
+    value: null,
+    getItem() {
+      return this.value;
+    },
+    setItem(_key, value) {
+      this.value = value;
+    },
+  };
+  const data = {
+    coins: [{ id: "bitcoin", price: 12 }],
+    source: "CoinGecko",
+    asOf: now - 1000,
+  };
+  writeMarketCache(data, storage);
+  assert.deepEqual(readMarketCache(storage, now), data);
+  assert.equal(
+    readMarketCache(storage, data.asOf + MARKET_CACHE_MAX_AGE),
+    null,
+  );
+  storage.value = "not-json";
+  assert.equal(readMarketCache(storage, now), null);
 });
 test("strip foreign fields and reject invalid quantities", () => {
   const sample = {

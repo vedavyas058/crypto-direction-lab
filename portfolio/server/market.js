@@ -189,7 +189,7 @@ async function cmc(currency) {
   );
 }
 export function markets() {
-  return cached("market", 90000, async () => {
+  return cached("market", 300000, async () => {
     try {
       return await gecko();
     } catch {

@@ -131,7 +131,7 @@ function App() {
   }
   const details = page === "Forecasts";
   const stamp = market.data?.asOf;
-  const fresh = stamp && Date.now() - stamp < 5 * 60000;
+  const fresh = stamp && Date.now() - stamp < 5 * 60000 && !market.error;
   return (
     <>
       <header>
@@ -255,6 +255,21 @@ function App() {
           </div>
         )}
         {error && !dialog && <p role="alert">{error}</p>}
+        {market.error && market.data && (
+          <div className="cacheNotice" role="status">
+            <span>
+              Live quotes could not refresh. Showing the last saved market data
+              from {new Date(market.data.asOf).toLocaleString()}. {market.error}
+            </span>
+            <button
+              className="ghost"
+              disabled={market.loading}
+              onClick={market.retry}
+            >
+              Retry
+            </button>
+          </div>
+        )}
         {!market.data ? (
           <Pending state={market} />
         ) : (

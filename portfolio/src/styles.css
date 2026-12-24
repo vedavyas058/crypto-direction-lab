@@ -412,6 +412,22 @@ tbody tr:hover {
   gap: 12px;
   min-height: 220px;
 }
+.cacheNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 12px 0 18px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+}
+.cacheNotice .ghost {
+  flex: 0 0 auto;
+}
 .spin {
   animation: spin 1.4s linear infinite;
 }
@@ -608,6 +624,10 @@ p button {
   }
   .status {
     font-size: 11px;
+  }
+  .cacheNotice {
+    align-items: flex-start;
+    flex-direction: column;
   }
   .range button {
     padding: 6px 8px;

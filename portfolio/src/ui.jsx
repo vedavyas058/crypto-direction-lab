@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { ArrowDownRight, ArrowUpRight, X, Star, RefreshCw } from "lucide-react";
+import { readMarketCache, writeMarketCache } from "./cache.js";
 const icons = import.meta.glob(
   "/node_modules/cryptocurrency-icons/svg/color/{btc,eth,usdc,usdt,bnb,xrp,sol,trx,doge,link,ltc,avax,ada,zec,leo,uni,atom,dai,xmr,xlm,bch,dot,near,shib,aave}.svg",
   { eager: true, query: "?url", import: "default" },
@@ -94,7 +95,9 @@ export async function api(path, method = "GET", data) {
   return body;
 }
 export function useData(path, tick = 0) {
-  const [state, set] = useState({}),
+  const [state, set] = useState(() =>
+      path === "markets" ? { path, data: readMarketCache() } : {},
+    ),
     [rev, retry] = useState(0);
   useEffect(() => {
     let active = true;
@@ -105,8 +108,20 @@ export function useData(path, tick = 0) {
         loading: true,
       }));
       api(path)
-        .then((data) => active && set({ path, data }))
-        .catch((e) => active && set({ path, error: e.message }));
+        .then((data) => {
+          if (!active) return;
+          set({ path, data });
+          if (path === "markets") writeMarketCache(data);
+        })
+        .catch((e) =>
+          active &&
+          set((prev) => ({
+            path,
+            data: prev.path === path ? prev.data : null,
+            error: e.message,
+            loading: false,
+          })),
+        );
     }
     return () => {
       active = false;

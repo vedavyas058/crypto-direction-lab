@@ -4,6 +4,8 @@
 
 [![Orbit dashboard](portfolio/docs/home1380.png)](https://orbit-crypto-portfolio.onrender.com/)
 
+If a public quote provider temporarily throttles requests, the dashboard keeps the last successful market snapshot in the browser for up to 30 minutes and marks it as delayed. It never labels the saved snapshot as live.
+
 ## Original direction lab
 
 A free, zero-dependency, educational web app for exploring **deterministic machine learning** on public Kraken OHLC data (`BTC/USD` and `ETH/USD`) for two horizons:
